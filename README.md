@@ -1,8 +1,9 @@
 # EAOS — Enterprise Architecture Operating System (v3.0)
 
 [![CI Pipeline](https://github.com/100048777766367/EAOS/actions/workflows/ci.yml/badge.svg)](https://github.com/100048777766367/EAOS/actions/workflows/ci.yml)
+[![Docker Build](https://github.com/100048777766367/EAOS/actions/workflows/docker.yml/badge.svg)](https://github.com/100048777766367/EAOS/actions/workflows/docker.yml)
+[![Security SAST](https://github.com/100048777766367/EAOS/actions/workflows/security-sast.yml/badge.svg)](https://github.com/100048777766367/EAOS/actions/workflows/security-sast.yml)
 [![CodeQL](https://github.com/100048777766367/EAOS/actions/workflows/codeql.yml/badge.svg)](https://github.com/100048777766367/EAOS/actions/workflows/codeql.yml)
-[![Security SAST](https://github.com/100048777766367/EAOS/actions/workflows/security.yml/badge.svg)](https://github.com/100048777766367/EAOS/actions/workflows/security.yml)
 ![Python 3.14+](https://img.shields.io/badge/python-3.14%2B-blue.svg)
 ![Constitution v3.0](https://img.shields.io/badge/constitution-v3.0%20Centennial-0f766e.svg)
 

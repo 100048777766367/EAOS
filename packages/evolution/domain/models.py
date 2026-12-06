@@ -68,7 +68,9 @@ class EvolutionObject(BaseModel):
     model_config = ConfigDict(arbitrary_types_allowed=True)
 
 
-def check_backwards_compatibility(old_payload: dict[str, Any], new_payload: dict[str, Any]) -> tuple[bool, list[str]]:
+def check_backwards_compatibility(
+    old_payload: dict[str, Any], new_payload: dict[str, Any]
+) -> tuple[bool, list[str]]:
     errors = []
     for key, old_val in old_payload.items():
         if key == "__version":

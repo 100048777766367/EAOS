@@ -122,7 +122,9 @@ class EnterpriseCommandDTO(BaseModel):
     capability_id: str
     action: str
     payload: dict[str, Any] = Field(default_factory=dict)
-    context: EnterpriseCapabilityContext = Field(default_factory=lambda: EnterpriseCapabilityContext())
+    context: EnterpriseCapabilityContext = Field(
+        default_factory=lambda: EnterpriseCapabilityContext()
+    )
 
 
 # Public Aliases

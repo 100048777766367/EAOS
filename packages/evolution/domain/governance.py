@@ -34,7 +34,9 @@ class EvolutionGovernanceCouncil:
         self.ledger_path = ledger_path
         os.makedirs(os.path.dirname(self.ledger_path), exist_ok=True)
 
-    def evaluate_proposal(self, obj: EvolutionObject, votes: list[CouncilVote]) -> EvolutionTransaction:
+    def evaluate_proposal(
+        self, obj: EvolutionObject, votes: list[CouncilVote]
+    ) -> EvolutionTransaction:
         import uuid
 
         approved_voters = [v for v in votes if v.decision == "APPROVED"]

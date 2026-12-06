@@ -44,7 +44,13 @@ class AdaptiveEnvironmentEngine:
     ) -> EnvironmentProfileDTO:
         """Detects physical constraints and selects optimal mode."""
         fac_upper = facility_type.upper()
-        if is_offline or ram_mb < 2048 or "SATELLITE" in fac_upper or "SUBMARINE" in fac_upper or "BUNKER" in fac_upper:
+        if (
+            is_offline
+            or ram_mb < 2048
+            or "SATELLITE" in fac_upper
+            or "SUBMARINE" in fac_upper
+            or "BUNKER" in fac_upper
+        ):
             mode = ExecutionModeEnum.HARD_EMBEDDED_LOCAL
         elif ram_mb >= 8192 and not is_offline:
             mode = ExecutionModeEnum.SOFT_CLOUD_DISTRIBUTED

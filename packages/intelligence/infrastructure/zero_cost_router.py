@@ -18,7 +18,9 @@ class ZeroCostRoutingResultDTO(BaseModel):
 class ZeroCostModelRouter:
     """FinOps Router strictly enforcing $0 USD operational cost."""
 
-    def route_zero_cost_task(self, prompt: str, force_local_ollama: bool = True) -> ZeroCostRoutingResultDTO:
+    def route_zero_cost_task(
+        self, prompt: str, force_local_ollama: bool = True
+    ) -> ZeroCostRoutingResultDTO:
         """Routes task to local Ollama LLM or free-tier cloud provider."""
         p_lower = prompt.lower()
 

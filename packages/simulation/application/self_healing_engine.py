@@ -62,12 +62,14 @@ class CoderAgent:
     """Agent 3: Sinh mã nguồn khắc phục sự cố."""
 
     async def run(self, state: SystemState) -> SystemState:
-        print(f"\n💻 [Coder Agent] Đang tiến hành refactor code (Lần thử {state.retry_count + 1})...")
+        print(
+            f"\n💻 [Coder Agent] Đang tiến hành refactor code (Lần thử {state.retry_count + 1})..."
+        )
         prompt = f"""
         Bạn là Chuyên gia Lập trình hệ thống cấp cao.
         Nhiệm vụ: {state.issue_description}
         Phản hồi kiểm thử từ lần trước (nếu có): {state.test_results}
-        
+
         Yêu cầu: Viết đoạn mã Python tối ưu. Chỉ trả về mã Python thô trong khối ```python ... ```
         """
         response = client.models.generate_content(
@@ -84,7 +86,7 @@ class TesterAgent:
 
     async def run(self, state: SystemState) -> SystemState:
         print("\n🧪 [Tester Agent] Đang cô lập và chạy kiểm thử trong Docker Sandbox...")
-        
+
         # 1. Ghi code đề xuất vào tệp tạm thời trong sandbox mount
         sandbox_path = "/tmp/eaos_sandbox_patch.py"
         clean_code = state.proposed_code
@@ -99,11 +101,14 @@ class TesterAgent:
         # 2. Thực thi kiểm thử thực tế qua Docker SDK / Subprocess cách ly
         try:
             cmd = [
-                "docker", "exec", state.sandbox_container_id,
-                "pytest", "/workspace/tests/unit/test_digital_twin_research.py"
+                "docker",
+                "exec",
+                state.sandbox_container_id,
+                "pytest",
+                "/workspace/tests/unit/test_digital_twin_research.py",
             ]
             result = subprocess.run(cmd, capture_output=True, text=True, timeout=15)
-            
+
             if result.returncode == 0:
                 state.test_results = f"PASS: {result.stdout[-300:]}"
                 print("✅ Test Sandbox thành công! Đạt chuẩn chất lượng.")
@@ -139,10 +144,14 @@ async def run_autonomous_pipeline() -> None:
             print("\n🎉 [HỆ THỐNG]: Cải tiến thành công! Khởi tạo Pull Request cho Human Review.")
             state.is_approved = True
             break
-        print(f"⚠️ Tái định hướng vòng lặp sửa lỗi (Lần thử {state.retry_count}/{state.max_retries})")
+        print(
+            f"⚠️ Tái định hướng vòng lặp sửa lỗi (Lần thử {state.retry_count}/{state.max_retries})"
+        )
 
     if not state.is_approved:
-        print("\n🛑 [BẢO VỆ HỆ THỐNG]: Đã đạt giới hạn thử nghiệm. Ngắt tiến trình và gửi cảnh báo khẩn cấp.")
+        print(
+            "\n🛑 [BẢO VỆ HỆ THỐNG]: Đã đạt giới hạn thử nghiệm. Ngắt tiến trình và gửi cảnh báo khẩn cấp."
+        )
 
 
 if __name__ == "__main__":

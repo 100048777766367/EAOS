@@ -17,7 +17,9 @@ from packages.solution_architecture.ports.generator_port import (
 class MultiTargetGeneratorAdapter(MultiTargetGeneratorPort):
     """Adapter compiling IR into Python, Rego, OpenAPI, and Pytest."""
 
-    async def generate_artifacts(self, spec_ir: BusinessSpecificationIR) -> MultiTargetCompilationResult:
+    async def generate_artifacts(
+        self, spec_ir: BusinessSpecificationIR
+    ) -> MultiTargetCompilationResult:
         py_art = self._generate_python(spec_ir)
         rego_art = self._generate_rego(spec_ir)
         openapi_art = self._generate_openapi(spec_ir)

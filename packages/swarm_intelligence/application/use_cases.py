@@ -19,7 +19,9 @@ from packages.swarm_intelligence.domain.models import (  # noqa: E402
 class OrchestrateSwarmTaskUseCase:
     """Use case coordinating biomimetic multi-agent swarm execution."""
 
-    def execute(self, role: InsectRoleEnum, topic: str) -> tuple[SwarmAgentProfile, PheromoneSignalVO]:
+    def execute(
+        self, role: InsectRoleEnum, topic: str
+    ) -> tuple[SwarmAgentProfile, PheromoneSignalVO]:
         """Spawns swarm agent and emits stigmergic pheromone signal."""
         ag_id = f"SWARM-{uuid.uuid4().hex[:8].upper()}"
         sig_id = f"PHR-{uuid.uuid4().hex[:8].upper()}"

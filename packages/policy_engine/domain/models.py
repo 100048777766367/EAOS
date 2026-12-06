@@ -84,7 +84,9 @@ class PolicyDocumentAggregate:
         for rule in self.rules:
             passed = rule.condition.evaluate(context)
 
-            if (rule.effect == PolicyEffect.ALLOW and not passed) or (rule.effect == PolicyEffect.DENY and passed):
+            if (rule.effect == PolicyEffect.ALLOW and not passed) or (
+                rule.effect == PolicyEffect.DENY and passed
+            ):
                 violations.append(
                     EvaluationViolation(
                         rule_id=rule.rule_id,

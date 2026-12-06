@@ -47,7 +47,9 @@ class ExecuteWorkflowUseCase:
         )
         return self.registry.save_instance(instance)
 
-    def transition_workflow(self, request: TransitionWorkflowRequest, simulate_stuck: bool = False) -> WorkflowInstance:
+    def transition_workflow(
+        self, request: TransitionWorkflowRequest, simulate_stuck: bool = False
+    ) -> WorkflowInstance:
         instance = self.registry.find_instance_by_id(request.instance_id)
         if not instance:
             raise ValueError(f"Workflow instance {request.instance_id} không tồn tại.")
@@ -89,7 +91,9 @@ class ExecuteWorkflowUseCase:
                 break
 
         if not target_state:
-            raise ValueError(f"Transition '{request.trigger}' không hợp lệ từ trạng thái '{instance.current_state}'.")
+            raise ValueError(
+                f"Transition '{request.trigger}' không hợp lệ từ trạng thái '{instance.current_state}'."
+            )
 
         updated_instance = WorkflowInstance(
             instance_id=instance.instance_id,

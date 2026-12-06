@@ -38,7 +38,9 @@ class GovernanceAuditOrchestrator:
         policy = self.policy_provider.load_policy()
 
         # Dynamic fitness evaluation on real import records
-        fitness_results = [plugin.evaluate(scan_data.import_records) for plugin in self.registry.get_all_plugins()]
+        fitness_results = [
+            plugin.evaluate(scan_data.import_records) for plugin in self.registry.get_all_plugins()
+        ]
 
         # Calculate actual graph coupling & instability
         graph_metrics = self.metrics_calculator.calculate_metrics(
@@ -55,7 +57,9 @@ class GovernanceAuditOrchestrator:
         )
 
         violations_count = sum(r.violations_count for r in fitness_results)
-        diag_summaries = [f"[{d.severity}] {d.file_path}: {d.message}" for d in scan_data.diagnostics]
+        diag_summaries = [
+            f"[{d.severity}] {d.file_path}: {d.message}" for d in scan_data.diagnostics
+        ]
 
         status = (
             "100% VALID - ZERO ARCHITECTURE DRIFT"

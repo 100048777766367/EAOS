@@ -26,7 +26,9 @@ class EnterpriseLearningAdapter(EnterpriseLearningPort):
         self._memories.append(record)
         return True
 
-    async def mine_incident_patterns(self, memory_records: list[EnterpriseMemoryRecord]) -> PatternMiningResult:
+    async def mine_incident_patterns(
+        self, memory_records: list[EnterpriseMemoryRecord]
+    ) -> PatternMiningResult:
         records = memory_records or self._memories
         total = len(records)
         if total == 0:

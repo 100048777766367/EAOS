@@ -1,0 +1,11 @@
+[project]
+name = "eaos-planner"
+version = "0.1.0"
+description = "EAOS planner Package"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = []
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

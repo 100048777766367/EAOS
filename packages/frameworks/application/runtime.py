@@ -21,7 +21,9 @@ class FrameworkResolver:
 
     def resolve_by_capability(self, capability_id: str) -> list[FrameworkConceptVO]:
         """Finds framework concepts bound to an EAOS Capability."""
-        return [c for c in self.registry.concepts.values() if c.mapped_eaos_capability == capability_id]
+        return [
+            c for c in self.registry.concepts.values() if c.mapped_eaos_capability == capability_id
+        ]
 
 
 class FrameworkLoader:

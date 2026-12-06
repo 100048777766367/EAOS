@@ -48,14 +48,18 @@ class ExplainCodeChangeUseCase:
         self._repository = repository
 
     def execute(self, query: ExplainCodeChangeQuery) -> CodeChangeExplanationResponse:
-        chain = self._repository.find_by_location(file_path=query.file_path, line_number=query.line_number)
+        chain = self._repository.find_by_location(
+            file_path=query.file_path, line_number=query.line_number
+        )
 
         if chain is None:
             return CodeChangeExplanationResponse(
                 trace_id=None,
                 file_path=str(query.file_path),
                 line_number=query.line_number,
-                explanation=(f"No AI decision trace found for {query.file_path}:{query.line_number}."),
+                explanation=(
+                    f"No AI decision trace found for {query.file_path}:{query.line_number}."
+                ),
                 found=False,
             )
 

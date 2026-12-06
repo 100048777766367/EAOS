@@ -70,7 +70,9 @@ class PrometheusMetricsExporterAdapter:
             for cap in cap_list:
                 cap_id = getattr(cap, "capability_id", "unknown")
                 violations = getattr(cap, "active_violations", 0)
-                lines.append(f'eaos_capability_active_violations{{capability_id="{cap_id}"}} {violations}')
+                lines.append(
+                    f'eaos_capability_active_violations{{capability_id="{cap_id}"}} {violations}'
+                )
             lines.append("")
 
             lines.extend(
@@ -82,7 +84,9 @@ class PrometheusMetricsExporterAdapter:
             for cap in cap_list:
                 cap_id = getattr(cap, "capability_id", "unknown")
                 incidents = getattr(cap, "active_incidents", 0)
-                lines.append(f'eaos_capability_active_incidents{{capability_id="{cap_id}"}} {incidents}')
+                lines.append(
+                    f'eaos_capability_active_incidents{{capability_id="{cap_id}"}} {incidents}'
+                )
             lines.append("")
 
         return chr(10).join(lines) + chr(10)

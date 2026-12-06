@@ -1,76 +1,69 @@
-"""Identity Application Use Cases (S-Tier Capability)."""
+"""Identity Application Use Cases."""
 
 from __future__ import annotations
 
-import uuid
-from datetime import UTC, datetime, timedelta
-
-import bcrypt
-import jwt
-from pydantic import BaseModel, EmailStr
-
-from packages.identity.domain.models import User
-from packages.identity.domain.ports import UserRepository
-
-
-class RegisterUserRequest(BaseModel):
-    email: EmailStr
-    username: str
-    password: str
-
-
-class LoginRequest(BaseModel):
-    email: EmailStr
-    password: str
-
-
-class TokenResponse(BaseModel):
-    access_token: str
-    token_type: str = "bearer"
+from packages.identity.domain.exceptions import (
+    ForbiddenError,
+    InvalidCredentialsError,
+    UserAlreadyExistsError,
+    UserNotFoundError,
+)
+from packages.identity.domain.models import Permission, Role, TokenPayload, User
+from packages.identity.ports.hasher import PasswordHasher
+from packages.identity.ports.repository import UserRepository
+from packages.identity.ports.token_service import TokenService
 
 
 class RegisterUserUseCase:
-    """Use case đăng ký người dùng mới, mã hóa mật khẩu bằng bcrypt."""
+    def __init__(self, repository: UserRepository, hasher: PasswordHasher) -> None:
+        self._repo = repository
+        self._hasher = hasher
 
-    def __init__(self, repository: UserRepository) -> None:
-        self.repository = repository
+    def execute(self, username: str, password: str, role: Role = Role.VIEWER) -> User:
+        if self._repo.get_by_username(username) is not None:
+            raise UserAlreadyExistsError(f"Username '{username}' is already registered.")
 
-    def execute(self, request: RegisterUserRequest) -> User:
-        existing_user = self.repository.find_by_email(request.email)
-        if existing_user:
-            raise ValueError(f"User with email {request.email} already exists")
-
-        salt = bcrypt.gensalt()
-        hashed_pw = bcrypt.hashpw(request.password.encode("utf-8"), salt).decode("utf-8")
-
-        user = User(
-            id=str(uuid.uuid4()),
-            email=request.email,
-            username=request.username.strip(),
-            hashed_password=hashed_pw,
-        )
-        return self.repository.save(user)
+        hashed = self._hasher.hash_password(password)
+        user = User(username=username, password_hash=hashed, role=role)
+        return self._repo.save(user)
 
 
-class AuthenticateUserUseCase:
-    """Use case xác thực người dùng và cấp JWT Token."""
+class LoginUseCase:
+    def __init__(
+        self,
+        repository: UserRepository,
+        hasher: PasswordHasher,
+        token_service: TokenService,
+    ) -> None:
+        self._repo = repository
+        self._hasher = hasher
+        self._token_service = token_service
 
-    def __init__(self, repository: UserRepository, secret_key: str) -> None:
-        self.repository = repository
-        self.secret_key = secret_key
-        self.algorithm = "HS256"
-        self.access_token_expire_minutes = 60
+    def execute(self, username: str, password: str) -> tuple[User, str]:
+        user = self._repo.get_by_username(username)
+        if user is None or not self._hasher.verify_password(password, user.password_hash):
+            raise InvalidCredentialsError("Invalid username or password.")
 
-    def execute(self, request: LoginRequest) -> TokenResponse:
-        user = self.repository.find_by_email(request.email)
-        if not user or not bcrypt.checkpw(request.password.encode("utf-8"), user.hashed_password.encode("utf-8")):
-            raise ValueError("Invalid email or password")
+        token = self._token_service.create_access_token(user)
+        return user, token
 
-        if not user.is_active:
-            raise ValueError("User is inactive")
 
-        expire = datetime.now(UTC) + timedelta(minutes=self.access_token_expire_minutes)
-        payload = {"sub": user.email, "exp": int(expire.timestamp())}
-        token = jwt.encode(payload, self.secret_key, algorithm=self.algorithm)
+class AuthenticateUseCase:
+    def __init__(self, repository: UserRepository, token_service: TokenService) -> None:
+        self._repo = repository
+        self._token_service = token_service
 
-        return TokenResponse(access_token=token)
+    def execute(self, token_str: str) -> User:
+        payload: TokenPayload = self._token_service.verify_token(token_str)
+        user = self._repo.get_by_id(payload.user_id)
+        if user is None or not user.is_active:
+            raise UserNotFoundError("Authenticated user no longer exists or is inactive.")
+        return user
+
+
+class AuthorizePermissionUseCase:
+    def execute(self, user: User, permission: Permission) -> None:
+        if not user.has_permission(permission):
+            raise ForbiddenError(
+                f"User '{user.username}' with role '{user.role.value}' lacks '{permission.value}'."
+            )

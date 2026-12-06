@@ -58,7 +58,9 @@ class HexagonalBoundaryFitnessRule(AbstractFitnessRulePlugin):
     def evaluate(self, import_records: list[tuple[str, str]]) -> FitnessRuleResult:
         violations: list[str] = []
         for file_path, imported_mod in import_records:
-            if "domain" in file_path and ("infrastructure" in imported_mod or "fastapi" in imported_mod):
+            if "domain" in file_path and (
+                "infrastructure" in imported_mod or "fastapi" in imported_mod
+            ):
                 violations.append(f"{file_path} -> {imported_mod}")
 
         return FitnessRuleResult(

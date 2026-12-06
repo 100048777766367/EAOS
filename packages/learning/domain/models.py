@@ -1,10 +1,12 @@
+"""Domain models for EAOS Organizational Learning & Experience extraction."""
+
 from datetime import UTC, datetime
 
 from pydantic import BaseModel, ConfigDict, Field
 
 
 class Lesson(BaseModel):
-    """GiÃ¡ trá»‹ Ä‘Ãºc rÃºt tá»« má»™t sá»± cá»‘ thá»±c táº¿."""
+    """Actionable engineering lesson distilled from a real incident or cycle."""
 
     id: str
     takeaway: str
@@ -14,7 +16,7 @@ class Lesson(BaseModel):
 
 
 class Pattern(BaseModel):
-    """Máº«u thiáº¿t káº¿ chuáº©n Ä‘Æ°á»£c há»‡ thá»‘ng khuyáº¿n khÃ­ch sá»­ dá»¥ng."""
+    """Recommended architectural or operational design pattern."""
 
     id: str
     name: str
@@ -24,7 +26,7 @@ class Pattern(BaseModel):
 
 
 class AntiPattern(BaseModel):
-    """Máº«u pháº£n thiáº¿t káº¿ (chá»‘ng chá»‰ Ä‘á»‹nh) cáº§n trÃ¡nh."""
+    """Prohibited anti-pattern to avoid repeating."""
 
     id: str
     name: str
@@ -34,7 +36,7 @@ class AntiPattern(BaseModel):
 
 
 class Heuristic(BaseModel):
-    """Quy táº¯c kinh nghiá»‡m (Rule of thumb) cá»§a cÃ¡c AI Agents."""
+    """Rule-of-thumb operational heuristic for EAOS AI Agents."""
 
     id: str
     rule_of_thumb: str
@@ -44,7 +46,7 @@ class Heuristic(BaseModel):
 
 
 class Experience(BaseModel):
-    """Thá»±c thá»ƒ Kinh nghiá»‡m hoÃ n chá»‰nh cá»§a EAOS, Ä‘Ãºc rÃºt tá»« Reflection."""
+    """Complete EAOS organizational Experience distilled from a ReflectionReport."""
 
     id: str
     reflection_id: str

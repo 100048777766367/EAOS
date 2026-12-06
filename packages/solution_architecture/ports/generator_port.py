@@ -16,4 +16,6 @@ from packages.solution_architecture.domain.generator_models import (
 class MultiTargetGeneratorPort(Protocol):
     """Port protocol for compiling IR into 4 target artifacts."""
 
-    async def generate_artifacts(self, spec_ir: BusinessSpecificationIR) -> MultiTargetCompilationResult: ...
+    async def generate_artifacts(
+        self, spec_ir: BusinessSpecificationIR
+    ) -> MultiTargetCompilationResult: ...

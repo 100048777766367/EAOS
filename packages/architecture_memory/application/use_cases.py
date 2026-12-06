@@ -1,4 +1,8 @@
-"""Use cases for Architecture Memory context."""
+"""DEPRECATED (ADR-0010): Legacy Architecture Memory use cases stub.
+
+Authoritative repair & architectural lesson memory is owned by
+`packages.memory.application.fix_knowledge_service.FixKnowledgeService` (`.eaos/`).
+"""
 
 from packages.architecture_memory.application.dto import (
     MemoryRecordDTO,

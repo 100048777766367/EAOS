@@ -1,6 +1,3 @@
-# EAOS Bounded Context: identity
+# EAOS Identity Package
 
-> **Governance:** ARCHITECTURE_CONSTITUTION.md v2.0  
-> **Status:** ACTIVE  
-
-This package forms part of the Enterprise Architecture Operating System (EAOS) monorepo workspace.
+Hexagonal Architecture User Identity, JWT Authentication, and RBAC Authorization.

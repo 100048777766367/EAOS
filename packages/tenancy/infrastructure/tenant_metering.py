@@ -50,7 +50,9 @@ class TenantMeteringGuard:
                 allowed=False,
                 current_usage=current_amount,
                 max_limit=limit,
-                reason=(f"Quota exceeded for '{resource_type}'. Used {current_amount} > Limit {limit}"),
+                reason=(
+                    f"Quota exceeded for '{resource_type}'. Used {current_amount} > Limit {limit}"
+                ),
             )
 
         return TenantQuotaCheck(

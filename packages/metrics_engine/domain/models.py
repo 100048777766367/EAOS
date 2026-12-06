@@ -60,7 +60,11 @@ class ArchitectureHealthAggregate:
 
     def calculate_architecture_drift_index(self) -> float:
         """Calculates average architectural drift index (0.0 to 1.0)."""
-        drift_obs = [o.value for o in self.observations if o.metric_type == MetricType.ARCHITECTURE_DRIFT_INDEX]
+        drift_obs = [
+            o.value
+            for o in self.observations
+            if o.metric_type == MetricType.ARCHITECTURE_DRIFT_INDEX
+        ]
         if not drift_obs:
             return 0.0
         return round(sum(drift_obs) / len(drift_obs), 4)
@@ -69,9 +73,15 @@ class ArchitectureHealthAggregate:
         """Calculates health score for a specific business capability."""
         cap_obs = [o for o in self.observations if o.target_component == capability_id]
 
-        violations = sum(int(o.value) for o in cap_obs if o.metric_type == MetricType.RULE_VIOLATION_COUNT)
-        incidents = sum(int(o.value) for o in cap_obs if o.metric_type == MetricType.INCIDENT_TREND_RATE)
-        drift_vals = [o.value for o in cap_obs if o.metric_type == MetricType.ARCHITECTURE_DRIFT_INDEX]
+        violations = sum(
+            int(o.value) for o in cap_obs if o.metric_type == MetricType.RULE_VIOLATION_COUNT
+        )
+        incidents = sum(
+            int(o.value) for o in cap_obs if o.metric_type == MetricType.INCIDENT_TREND_RATE
+        )
+        drift_vals = [
+            o.value for o in cap_obs if o.metric_type == MetricType.ARCHITECTURE_DRIFT_INDEX
+        ]
         avg_drift = sum(drift_vals) / len(drift_vals) if drift_vals else 0.0
 
         # Base score 100, deduction penalty model
@@ -96,7 +106,9 @@ class ArchitectureHealthAggregate:
 
     def compute_overall_system_health(self) -> float:
         """Computes system-wide architectural health score (0.0 -> 100.0)."""
-        rule_violations = sum(o.value for o in self.observations if o.metric_type == MetricType.RULE_VIOLATION_COUNT)
+        rule_violations = sum(
+            o.value for o in self.observations if o.metric_type == MetricType.RULE_VIOLATION_COUNT
+        )
         policy_violations = sum(
             o.value for o in self.observations if o.metric_type == MetricType.POLICY_VIOLATION_COUNT
         )
@@ -104,7 +116,10 @@ class ArchitectureHealthAggregate:
         ai_success = self.calculate_ai_success_rate()
 
         penalty = (
-            (rule_violations * 5.0) + (policy_violations * 5.0) + (drift_index * 40.0) + ((100.0 - ai_success) * 0.3)
+            (rule_violations * 5.0)
+            + (policy_violations * 5.0)
+            + (drift_index * 40.0)
+            + ((100.0 - ai_success) * 0.3)
         )
 
         return round(max(0.0, min(100.0, 100.0 - penalty)), 2)

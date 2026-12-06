@@ -1,21 +1,25 @@
+"""Domain models for EAOS Autonomous Evolution Loop."""
+
 from datetime import UTC, datetime
 
 from pydantic import BaseModel, ConfigDict, Field
 
 
 class LoopCycle(BaseModel):
-    """Báº£n ghi mÃ´ táº£ chi tiáº¿t má»™t chu ká»³ tiáº¿n hÃ³a vÃ´ háº¡n Ä‘Ã³ng kÃ­n."""
+    """Immutable record of a closed-loop autonomous evolution cycle."""
 
-    cycle_id: str = Field(..., description="MÃ£ chu ká»³")
-    status: str = Field(..., description="Tráº¡ng thÃ¡i (SUCCESS/FAILED)")
-    stage_executions: dict[str, str] = Field(default_factory=dict, description="Báº£n Ä‘á»“ liÃªn káº¿t tráº¡ng thÃ¡i")
+    cycle_id: str = Field(..., description="Unique cycle identifier")
+    status: str = Field(..., description="Terminal cycle status (SUCCESS/FAILED/REJECTED)")
+    stage_executions: dict[str, str] = Field(
+        default_factory=dict, description="Real artifact IDs and outcomes per stage"
+    )
     timestamp: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
     model_config = ConfigDict(frozen=True)
 
 
 class AutonomousLoopState(BaseModel):
-    """MÃ´ hÃ¬nh biá»ƒu diá»…n tráº¡ng thÃ¡i cá»§a nhÃ¢n tiáº¿n hÃ³a tá»± trá»‹."""
+    """Current operational state of the autonomous evolution kernel."""
 
     is_running: bool = Field(default=False)
     current_cycle_id: str | None = Field(default=None)

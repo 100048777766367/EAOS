@@ -17,7 +17,10 @@ class DigitalTwinSandboxPort(Protocol):
         ...
 
     def fork_branch(
-        self, parent_snapshot_id: str, branch_id: str, branch_type: BranchEnvironmentType
+        self,
+        parent_snapshot_id: str,
+        branch_id: str,
+        branch_type: BranchEnvironmentType,
     ) -> str:
         """Fork an isolated branch from a parent snapshot."""
         ...
@@ -32,14 +35,10 @@ class DigitalTwinSandboxPort(Protocol):
 class ResearchReportRepositoryPort(Protocol):
     """Port for storing and retrieving empirical research reports."""
 
-    def save_report(
-        self, report: ComparativeResearchReport
-    ) -> ComparativeResearchReport:
+    def save_report(self, report: ComparativeResearchReport) -> ComparativeResearchReport:
         """Persist comparative research report."""
         ...
 
-    def find_report_by_id(
-        self, report_id: str
-    ) -> ComparativeResearchReport | None:
+    def find_report_by_id(self, report_id: str) -> ComparativeResearchReport | None:
         """Retrieve report by ID."""
         ...

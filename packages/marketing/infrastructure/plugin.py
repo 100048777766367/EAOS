@@ -137,7 +137,9 @@ class MarketingCapabilityPlugin:
         if action == _ACTION_LAUNCH_CAMPAIGN:
             return self._handle_launch_campaign(payload, context)
 
-        raise ValueError(f"Unsupported action '{action}'. Supported: {', '.join(sorted(_SUPPORTED_ACTIONS))}.")
+        raise ValueError(
+            f"Unsupported action '{action}'. Supported: {', '.join(sorted(_SUPPORTED_ACTIONS))}."
+        )
 
     # ------------------------------------------------------------------
     # Private action handlers

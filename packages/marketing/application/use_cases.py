@@ -75,7 +75,9 @@ class ExecuteKeywordResearchUseCase:
                 InMemoryMarketingRepositoryAdapter,
             )
 
-            self._repository: MarketingRepositoryPort = repository or InMemoryMarketingRepositoryAdapter()
+            self._repository: MarketingRepositoryPort = (
+                repository or InMemoryMarketingRepositoryAdapter()
+            )
             self._provider: KeywordResearchPort = provider or InMemoryKeywordResearchAdapter()
         else:
             self._repository = repository
@@ -129,7 +131,9 @@ class GenerateSEOArticleUseCase:
                 InMemoryMarketingRepositoryAdapter,
             )
 
-            self._repository: MarketingRepositoryPort = repository or InMemoryMarketingRepositoryAdapter()
+            self._repository: MarketingRepositoryPort = (
+                repository or InMemoryMarketingRepositoryAdapter()
+            )
             self._generator: ContentGeneratorPort = generator or InMemoryContentGeneratorAdapter()
         else:
             self._repository = repository
@@ -202,7 +206,9 @@ class LaunchCampaignUseCase:
             channel = MarketingChannel(command.channel.upper())
         except ValueError as exc:
             valid = ", ".join(c.value for c in MarketingChannel)
-            raise ValueError(f"Invalid channel '{command.channel}'. Valid options: {valid}.") from exc
+            raise ValueError(
+                f"Invalid channel '{command.channel}'. Valid options: {valid}."
+            ) from exc
 
         campaign = MarketingCampaign(
             campaign_id=f"CAM-{uuid.uuid4().hex[:8].upper()}",
@@ -249,14 +255,18 @@ class MarketingApplicationService:
         self._campaign_use_case = LaunchCampaignUseCase(repository)
         self._repository = repository
 
-    def research_keyword(self, keyword_text: str, *, locale: str = _DEFAULT_LOCALE) -> KeywordTarget:
+    def research_keyword(
+        self, keyword_text: str, *, locale: str = _DEFAULT_LOCALE
+    ) -> KeywordTarget:
         """Implement MarketingCommandPort.research_keyword."""
         command = KeywordResearchCommand(keyword_text=keyword_text, locale=locale)
         result = self._kw_use_case.execute_with_command(command)
         # Retrieve the persisted entity to return the domain object to callers
         keyword = self._repository.get_keyword_by_id(result.keyword_id)
         if keyword is None:
-            raise RuntimeError(f"Keyword '{result.keyword_id}' vanished after save — repository bug.")
+            raise RuntimeError(
+                f"Keyword '{result.keyword_id}' vanished after save — repository bug."
+            )
         return keyword
 
     def generate_article(
@@ -267,11 +277,15 @@ class MarketingApplicationService:
         word_count: int = _DEFAULT_WORD_COUNT,
     ) -> SEOArticleDraft:
         """Implement MarketingCommandPort.generate_article."""
-        command = ArticleGenerationCommand(title=title, keyword_id=keyword_id, word_count=word_count)
+        command = ArticleGenerationCommand(
+            title=title, keyword_id=keyword_id, word_count=word_count
+        )
         result = self._article_use_case.execute_with_command(command)
         article = self._repository.get_article_by_id(result.article_id)
         if article is None:
-            raise RuntimeError(f"Article '{result.article_id}' vanished after save — repository bug.")
+            raise RuntimeError(
+                f"Article '{result.article_id}' vanished after save — repository bug."
+            )
         return article
 
     def launch_campaign(
@@ -281,7 +295,9 @@ class MarketingApplicationService:
         content_asset_ids: list[str],
     ) -> MarketingCampaign:
         """Implement MarketingCommandPort.launch_campaign."""
-        command = CampaignLaunchCommand(name=name, channel=channel, content_asset_ids=content_asset_ids)
+        command = CampaignLaunchCommand(
+            name=name, channel=channel, content_asset_ids=content_asset_ids
+        )
         result = self._campaign_use_case.execute_with_command(command)
         campaigns = self._repository.list_campaigns()
         for campaign in campaigns:

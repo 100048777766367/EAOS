@@ -32,7 +32,11 @@ class KnowledgeGravity(BaseModel):
     @property
     def gravity_score(self) -> float:
         """Calculate Knowledge Gravity score."""
-        return (self.reuse_count + self.citation_count) * self.business_impact_score * self.success_rate
+        return (
+            (self.reuse_count + self.citation_count)
+            * self.business_impact_score
+            * self.success_rate
+        )
 
 
 class EnterpriseIntelligenceAsset(BaseModel):

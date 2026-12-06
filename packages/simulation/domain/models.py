@@ -58,9 +58,7 @@ class ComparativeResearchReport(BaseModel):
 
     report_id: str
     experiment_name: str
-    timestamp: datetime = Field(
-        default_factory=lambda: datetime.now(UTC)
-    )
+    timestamp: datetime = Field(default_factory=lambda: datetime.now(UTC))
     alpha_evidence: EmpiricalEvidence
     beta_evidence: EmpiricalEvidence
     deltas: list[MetricDelta]

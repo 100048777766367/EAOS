@@ -18,7 +18,9 @@ class InMemoryTraceabilityRepository(TraceabilityRepositoryPort):
     def find_by_trace_id(self, trace_id: str) -> TraceabilityChainAggregate | None:
         return self._store_by_trace_id.get(trace_id)
 
-    def find_by_location(self, file_path: Path, line_number: int) -> TraceabilityChainAggregate | None:
+    def find_by_location(
+        self, file_path: Path, line_number: int
+    ) -> TraceabilityChainAggregate | None:
         for chain in self._chains:
             loc = chain.target_location
             if loc.file_path == file_path and loc.start_line <= line_number <= loc.end_line:

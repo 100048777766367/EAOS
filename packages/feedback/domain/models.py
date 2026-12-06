@@ -56,7 +56,9 @@ class FeedbackLoopAggregate:
     cooldown_seconds: float = 60.0
     last_adaptation_at: datetime | None = None
 
-    def evaluate_signal(self, signal: FeedbackSignal, decision_id: str) -> AdaptationDecision | None:
+    def evaluate_signal(
+        self, signal: FeedbackSignal, decision_id: str
+    ) -> AdaptationDecision | None:
         """Evaluates signal and determines adaptation requirement."""
         if not signal.is_violation:
             return None

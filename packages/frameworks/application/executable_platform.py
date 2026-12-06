@@ -112,7 +112,9 @@ class ExecutableEAPlatformEngine:
         )
         return len(self.nodes)
 
-    def translate_cross_framework(self, source_fwk: str, target_fwk: str, concept: str) -> CrossFrameworkMappingDTO:
+    def translate_cross_framework(
+        self, source_fwk: str, target_fwk: str, concept: str
+    ) -> CrossFrameworkMappingDTO:
         """Sprint 3: Cross-translates between TOGAF, BIZBOK, APQC."""
         return CrossFrameworkMappingDTO(
             source_framework=source_fwk,

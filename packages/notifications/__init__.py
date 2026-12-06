@@ -1,0 +1,1 @@
+"""EAOS Notifications Capability Package."""

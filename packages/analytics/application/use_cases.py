@@ -1,45 +1,82 @@
-"""Application use cases for Business Analytics and Health Scoring."""
+"""Analytics Application Use Cases."""
 
-import uuid
+from __future__ import annotations
+
 from typing import Any
 
 from packages.analytics.domain.models import (
-    AnalyticsTrendPoint,
-    BusinessKPISnapshot,
+    AnalyticsMetricEntity,
+    BusinessHealthReport,
+    MetricEvent,
+    MetricTrendPoint,
 )
+from packages.analytics.ports.repository import AnalyticsRepository
 
 
-class CalculateBusinessHealthUseCase:
-    """Use case aggregating business metrics into executive snapshot."""
-
-    def execute(self, traffic: int, customers: int, revenue: float, cost: float) -> BusinessKPISnapshot:
-        """Calculates conversion rate and ROI percentage."""
-        snap_id = f"SNAP-{uuid.uuid4().hex[:8].upper()}"
-        conversion = (customers / traffic) if traffic > 0 else 0.0
-        roi = ((revenue - cost) / cost * 100.0) if cost > 0 else 0.0
-        return BusinessKPISnapshot(
-            snapshot_id=snap_id,
-            monthly_traffic=traffic,
-            conversion_rate=round(conversion, 4),
-            net_revenue_usd=round(revenue - cost, 2),
-            roi_percentage=round(roi, 2),
-        )
-
-
-class ComputeSystemHealthUseCase:
-    """Legacy/DDD use case calculating architectural system health."""
+class TrackMetricUseCase:
+    def __init__(self, repository: AnalyticsRepository) -> None:
+        self._repository = repository
 
     def execute(
         self,
-        system_id: str = "SYS-001",
-        metric_value: float = 0.0,
-        metrics: dict[str, Any] | None = None,
-    ) -> BusinessKPISnapshot:
-        """Executes system health computation returning metric snapshot."""
-        snap_id = f"MET-{uuid.uuid4().hex[:8].upper()}"
-        point = AnalyticsTrendPoint(value=metric_value)
-        return BusinessKPISnapshot(
-            snapshot_id=snap_id,
+        metric_name: str,
+        value: float,
+        dimensions: dict[str, Any] | None = None,
+    ) -> MetricEvent:
+        event = MetricEvent(
+            metric_name=metric_name,
+            value=value,
+            dimensions=dimensions or {},
+        )
+        return self._repository.record(event)
+
+
+class AggregateMetricsUseCase:
+    def __init__(self, repository: AnalyticsRepository) -> None:
+        self._repository = repository
+
+    def execute(self, metric_name: str) -> dict[str, Any]:
+        events = self._repository.list_by_name(metric_name)
+        if not events:
+            return {"metric_name": metric_name, "count": 0, "avg": 0.0, "total": 0.0}
+        total = sum(e.value for e in events)
+        return {
+            "metric_name": metric_name,
+            "count": len(events),
+            "total": total,
+            "avg": total / len(events),
+        }
+
+
+class ComputeSystemHealthUseCase:
+    """Computes an AnalyticsMetricEntity snapshot for a target system."""
+
+    def execute(self, system_id: str, metric_value: float) -> AnalyticsMetricEntity:
+        return AnalyticsMetricEntity(
             system_id=system_id,
-            trends=[point],
+            trends=[MetricTrendPoint(value=metric_value)],
+        )
+
+
+class CalculateBusinessHealthUseCase:
+    """Calculates conversion rate, net profit, and ROI percentage."""
+
+    def execute(
+        self,
+        traffic: int,
+        customers: int,
+        revenue: float,
+        cost: float,
+    ) -> BusinessHealthReport:
+        conversion_rate = (customers / traffic * 100.0) if traffic > 0 else 0.0
+        net_profit = revenue - cost
+        roi_percentage = round((net_profit / cost * 100.0), 2) if cost > 0 else 0.0
+        return BusinessHealthReport(
+            traffic=traffic,
+            customers=customers,
+            revenue=revenue,
+            cost=cost,
+            conversion_rate=conversion_rate,
+            net_profit=net_profit,
+            roi_percentage=roi_percentage,
         )

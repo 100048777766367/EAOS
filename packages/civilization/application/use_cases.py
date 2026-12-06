@@ -67,7 +67,9 @@ class ExecuteCivilizationCivilianUseCase:
         prev_hash = latest_block.hash if latest_block else "GENESIS_HASH"
         prev_index = latest_block.index if latest_block else 0
 
-        block_hash = hashlib.sha256(f"{prev_index + 1}{prev_hash}{proposal.id}".encode()).hexdigest()
+        block_hash = hashlib.sha256(
+            f"{prev_index + 1}{prev_hash}{proposal.id}".encode()
+        ).hexdigest()
 
         new_block = CollectiveEvolutionBlock(
             index=prev_index + 1,

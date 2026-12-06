@@ -38,7 +38,9 @@ class ProposeEvolutionUseCase:
         self.repo = repo
         self.council = council
 
-    def execute(self, request: ProposeEvolutionRequest, votes: list[CouncilVote]) -> EvolutionObject:
+    def execute(
+        self, request: ProposeEvolutionRequest, votes: list[CouncilVote]
+    ) -> EvolutionObject:
         from packages.evolution.domain.models import (
             Metadata,
             Provenance,

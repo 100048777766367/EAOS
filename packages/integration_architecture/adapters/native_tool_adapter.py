@@ -18,7 +18,9 @@ from packages.integration_architecture.ports.tool_calling_port import (
 class NativeToolCallingAdapter(NativeToolCallingPort):
     """Adapter executing CLI tools and filesystem operations."""
 
-    ALLOWED_CLI: ClassVar[frozenset[str]] = frozenset({"uv", "pytest", "ruff", "mypy", "git", "docker"})
+    ALLOWED_CLI: ClassVar[frozenset[str]] = frozenset(
+        {"uv", "pytest", "ruff", "mypy", "git", "docker"}
+    )
 
     def __init__(self, workspace_root: Path | None = None) -> None:
         self.root = (workspace_root or Path("D:/EAOS")).resolve()

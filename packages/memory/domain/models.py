@@ -11,8 +11,6 @@ class MemoryItem(BaseModel):
     memory_id: str
     content: str
     author: str = "system"
-    created_at: datetime = Field(
-        default_factory=lambda: datetime.now(UTC)
-    )
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
     model_config = ConfigDict(frozen=True)

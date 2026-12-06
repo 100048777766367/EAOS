@@ -50,18 +50,24 @@ class GitHubGitOpsDriver:
                     "User-Agent": "EAOS-Autonomous-Engine",
                 }
 
-                ref_url = f"https://api.github.com/repos/{self.owner}/{self.repo}/git/ref/heads/main"
+                ref_url = (
+                    f"https://api.github.com/repos/{self.owner}/{self.repo}/git/ref/heads/main"
+                )
                 ref_req = urllib.request.Request(ref_url, headers=headers)
                 with urllib.request.urlopen(ref_req) as resp:
                     main_data = json.loads(resp.read().decode("utf-8"))
                     main_sha = main_data["object"]["sha"]
 
                 branch_url = f"https://api.github.com/repos/{self.owner}/{self.repo}/git/refs"
-                branch_payload = json.dumps({"ref": f"refs/heads/{branch_name}", "sha": main_sha}).encode("utf-8")
+                branch_payload = json.dumps(
+                    {"ref": f"refs/heads/{branch_name}", "sha": main_sha}
+                ).encode("utf-8")
                 b_req = urllib.request.Request(branch_url, data=branch_payload, headers=headers)
                 urllib.request.urlopen(b_req)
 
-                file_url = f"https://api.github.com/repos/{self.owner}/{self.repo}/contents/{file_path}"
+                file_url = (
+                    f"https://api.github.com/repos/{self.owner}/{self.repo}/contents/{file_path}"
+                )
                 file_payload = json.dumps(
                     {
                         "message": commit_message,

@@ -39,7 +39,9 @@ class InMemoryCivilizationRegistry(CivilizationRegistryPort):
     def find_negotiation_by_id(self, neg_id: str) -> AutonomousNegotiation | None:
         return self._negotiations.get(neg_id)
 
-    def save_consensus_transaction(self, tx: GlobalConsensusTransaction) -> GlobalConsensusTransaction:
+    def save_consensus_transaction(
+        self, tx: GlobalConsensusTransaction
+    ) -> GlobalConsensusTransaction:
         self._transactions[tx.tx_id] = tx
         return tx
 

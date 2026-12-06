@@ -32,7 +32,9 @@ class RunPredictionUseCase:
         datapoints = sorted(payload.datapoints, key=lambda x: x.timestamp)
 
         if len(datapoints) < 2:
-            raise ValueError("Cáº§n tá»‘i thiá»ƒu 2 Ä‘iá»ƒm dá»¯ liá»‡u lá»‹ch sá»­ Ä‘á»ƒ dá»± bÃ¡o.")
+            raise ValueError(
+                "Cáº§n tá»‘i thiá»ƒu 2 Ä‘iá»ƒm dá»¯ liá»‡u lá»‹ch sá»­ Ä‘á»ƒ dá»± bÃ¡o."
+            )
 
         # Thuáº­t toÃ¡n tÃ­nh toÃ¡n Ä‘á»™ dá»‘c xu hÆ°á»›ng
         first_val = datapoints[0].value
@@ -79,7 +81,9 @@ class RunPredictionUseCase:
             risks.append(
                 Risk(
                     id="RSK-01",
-                    title=(f"Nguy cÆ¡ sá»¥t giáº£m cháº¥t lÆ°á»£ng chá»‰ sá»‘ {payload.metric_name}"),
+                    title=(
+                        f"Nguy cÆ¡ sá»¥t giáº£m cháº¥t lÆ°á»£ng chá»‰ sá»‘ {payload.metric_name}"
+                    ),
                     probability=0.85,
                     timeframe_days=90,
                     severity="HIGH" if is_latency else "MEDIUM",

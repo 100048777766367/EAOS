@@ -3,8 +3,9 @@ import os
 from datetime import UTC, datetime
 from typing import Any
 
-from packages.knowledge.domain.models import KnowledgeArtifact
 from pydantic import BaseModel, Field
+
+from packages.knowledge.domain.models import KnowledgeArtifact
 
 
 class ConsensusVote(BaseModel):

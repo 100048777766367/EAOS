@@ -1,8 +1,6 @@
 import uuid
 from datetime import UTC, datetime
 
-from tools.digital_twin.digital_twin import DigitalTwinOrchestrator
-
 from packages.federation.domain.models import (
     CollectiveEvolutionReport,
     EcosystemMember,
@@ -11,6 +9,7 @@ from packages.federation.domain.models import (
     SharedKnowledgePacket,
 )
 from packages.federation.domain.ports import FederationRepositoryPort
+from tools.digital_twin.digital_twin import DigitalTwinOrchestrator
 
 
 class CollectiveEvolutionUseCase:
@@ -24,7 +23,9 @@ class CollectiveEvolutionUseCase:
         self.registry = registry
         self.digital_twin = digital_twin
 
-    def process_shared_knowledge(self, receiver_id: str, packet: SharedKnowledgePacket) -> CollectiveEvolutionReport:
+    def process_shared_knowledge(
+        self, receiver_id: str, packet: SharedKnowledgePacket
+    ) -> CollectiveEvolutionReport:
         member = self.registry.find_member_by_id(receiver_id)
         if not member:
             raise ValueError(f"KhÃ´ng tÃ¬m tháº¥y thÃ nh viÃªn: {receiver_id}")

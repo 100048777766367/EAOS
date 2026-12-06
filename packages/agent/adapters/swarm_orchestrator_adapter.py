@@ -15,7 +15,9 @@ from packages.agent.ports.swarm_port import SwarmOrchestratorPort
 class SequentialSwarmOrchestratorAdapter(SwarmOrchestratorPort):
     """Adapter orchestrating Planner ➔ Architect ➔ Coder ➔ Reviewer ➔ Tester."""
 
-    async def execute_swarm_pipeline(self, goal: str, approval_mode: str = "ASK") -> SwarmExecutionResult:
+    async def execute_swarm_pipeline(
+        self, goal: str, approval_mode: str = "ASK"
+    ) -> SwarmExecutionResult:
         swarm_id = f"swarm-{uuid.uuid4().hex[:8]}"
 
         planner_step = AgentStepResult(

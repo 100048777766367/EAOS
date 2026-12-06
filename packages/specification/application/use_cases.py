@@ -34,11 +34,17 @@ class ValidateAndIngestSpecificationUseCase:
             elif field.name in payload:
                 val = payload[field.name]
                 if field.type == "str" and not isinstance(val, str):
-                    errors.append(f"Lỗi kiểu dữ liệu: Trường '{field.name}' phải là chuỗi (string).")
+                    errors.append(
+                        f"Lỗi kiểu dữ liệu: Trường '{field.name}' phải là chuỗi (string)."
+                    )
                 elif field.type == "float" and not isinstance(val, (int, float)):
-                    errors.append(f"Lỗi kiểu dữ liệu: Trường '{field.name}' phải là số thực (float).")
+                    errors.append(
+                        f"Lỗi kiểu dữ liệu: Trường '{field.name}' phải là số thực (float)."
+                    )
                 elif field.type == "int" and not isinstance(val, int):
-                    errors.append(f"Lỗi kiểu dữ liệu: Trường '{field.name}' phải là số nguyên (integer).")
+                    errors.append(
+                        f"Lỗi kiểu dữ liệu: Trường '{field.name}' phải là số nguyên (integer)."
+                    )
 
         # 2. Thẩm định quy tắc nghiệp vụ thời gian thực (Rules Evaluation)
         for rule in spec.rules:

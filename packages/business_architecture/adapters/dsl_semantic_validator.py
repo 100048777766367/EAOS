@@ -44,7 +44,9 @@ class DSLSemanticValidatorAdapter:
 
         entities: list[EntityMeta] = []
         for e_name, e_body in ent_data.get("entities", {}).items():
-            attrs = [AttributeMeta(name=k, type_name=str(v)) for k, v in e_body.get("fields", {}).items()]
+            attrs = [
+                AttributeMeta(name=k, type_name=str(v)) for k, v in e_body.get("fields", {}).items()
+            ]
             entities.append(EntityMeta(name=e_name, attributes=attrs))
 
         policies = [

@@ -65,7 +65,10 @@ class CompilerFitnessInspectorAdapter:
                         )
                         for alias in node.names
                         if alias.name in self.FORBIDDEN_PARSER_MODULES
-                        or any(alias.name.startswith(mod + ".") for mod in self.FORBIDDEN_PARSER_MODULES)
+                        or any(
+                            alias.name.startswith(mod + ".")
+                            for mod in self.FORBIDDEN_PARSER_MODULES
+                        )
                     ]
                 )
             elif isinstance(node, ast.ImportFrom) and node.module:

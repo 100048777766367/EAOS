@@ -31,7 +31,9 @@ class DynamicPolicyEvaluator:
         elif self.policy_path.is_dir():
             merged_rules: list[dict[str, Any]] = []
             merged_data: dict[str, Any] = {"rules": merged_rules}
-            policy_files = list(self.policy_path.rglob("*.yaml")) + list(self.policy_path.rglob("*.yml"))
+            policy_files = list(self.policy_path.rglob("*.yaml")) + list(
+                self.policy_path.rglob("*.yml")
+            )
             for file_path in policy_files:
                 with open(file_path, encoding="utf-8") as f:
                     data = yaml.safe_load(f) or {}

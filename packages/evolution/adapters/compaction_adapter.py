@@ -20,9 +20,7 @@ class KnowledgeCompactionAdapter:
 
         failed_count = sum(1 for r in raw_items if r.event_type == "FAILED_PATCH")
 
-        lesson = (
-            f"Negative Knowledge: Observed {failed_count} failed patches for '{capability_id}'. Avoid cyclic imports."
-        )
+        lesson = f"Negative Knowledge: Observed {failed_count} failed patches for '{capability_id}'. Avoid cyclic imports."
 
         pattern = f"Pattern: {capability_id} requires immutable data types. Raw logs ({total_raw} items) purged."
 

@@ -13,4 +13,6 @@ from packages.agent.domain.swarm_models import (
 class SwarmOrchestratorPort(Protocol):
     """Port protocol for orchestrating 5-Agent Swarm pipeline."""
 
-    async def execute_swarm_pipeline(self, goal: str, approval_mode: str = "ASK") -> SwarmExecutionResult: ...
+    async def execute_swarm_pipeline(
+        self, goal: str, approval_mode: str = "ASK"
+    ) -> SwarmExecutionResult: ...

@@ -1,0 +1,1 @@
+"""Notification Adapters Layer."""

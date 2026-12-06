@@ -16,4 +16,6 @@ class PolicyRepositoryPort(Protocol):
 class ExternalPolicyEnginePort(Protocol):
     """Port for evaluating complex policies via external OPA / Cedar Rego Engine."""
 
-    def evaluate_opa_rego(self, policy_path: str, input_context: dict[str, Any]) -> tuple[bool, list[str]]: ...
+    def evaluate_opa_rego(
+        self, policy_path: str, input_context: dict[str, Any]
+    ) -> tuple[bool, list[str]]: ...

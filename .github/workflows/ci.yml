@@ -16,6 +16,7 @@ jobs:
     env:
       EAOS_ENV: test
       EAOS_VAULT_PROVIDER: docs
+      PYTHONPATH: .
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
@@ -31,21 +32,21 @@ jobs:
         run: uv sync --frozen --all-groups
 
       - name: Run Ruff Linter
-        run: uv run ruff check .
+        run: uv run --frozen ruff check .
 
       - name: Run MyPy Strict (Core, Routers, Telemetry, DXS)
         run: |
-          uv run mypy kernel apps/api platforms/telemetry/observability.py scripts/verify_release_readiness.py tools/cli/main.py tools/chaos/swarm_rag_chaos_adapter.py packages/governance/domain/policy_evaluator.py packages/governance/adapters/federated_boards_adapter.py agents/ledger/quantum_agent_ledger.py services/service_orchestrator.py --ignore-missing-imports
-          uv run mypy dxs --ignore-missing-imports
+          uv run --frozen mypy kernel apps/api platforms/telemetry/observability.py scripts/verify_release_readiness.py tools/cli/main.py tools/chaos/swarm_rag_chaos_adapter.py packages/governance/domain/policy_evaluator.py packages/governance/adapters/federated_boards_adapter.py agents/orchestrator.py agents/ledger/quantum_agent_ledger.py services/service_orchestrator.py --ignore-missing-imports
+          uv run --frozen mypy dxs --ignore-missing-imports
 
       - name: Run DXS Validation & Architecture AST Gates
-        run: uv run python -m tools.cli.main validate
+        run: uv run --frozen python -m tools.cli.main validate
 
       - name: Run Verified Test Suite
-        run: uv run pytest tests/unit/tools/ tests/contract/ tests/test_autonomous_swe_lifecycle.py tests/test_obsidian_vault.py tests/test_identity_package.py dxs/tests/test_cli.py -q -p no:warnings
+        run: uv run --frozen python -m pytest tests/unit/tools/ tests/contract/ tests/test_autonomous_swe_lifecycle.py tests/test_obsidian_vault.py tests/test_identity_package.py dxs/tests/test_cli.py -q -p no:warnings
 
       - name: Validate Production Compose Schema
         run: docker compose -f infra/compose/docker-compose.prod.yml config --quiet
 
       - name: Run Pre-Release Readiness Gate
-        run: uv run python scripts/verify_release_readiness.py --ci
+        run: uv run --frozen python scripts/verify_release_readiness.py --ci

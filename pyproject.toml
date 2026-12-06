@@ -46,7 +46,6 @@ dependencies = [
     "eaos-platforms",
     "eaos-designs",
     "eaos-locales",
-    "eaos-platform",
     "eaos-kernel",
     "eaos-engine",
     "eaos-tools",
@@ -97,7 +96,6 @@ workspace = { exclude = ["packages/__pycache__", "**/__pycache__", "**/.*"], mem
     "engine",
     "tools",
     "capabilities",
-    "governances",
     "federations",
     "observabilitys",
     "securitys",
@@ -139,7 +137,6 @@ src = [
     "tools",
     "platforms",
     "capabilities",
-    "governances",
     "federations",
     "observabilitys",
     "securitys",
@@ -270,7 +267,7 @@ server = "python -m uvicorn apps.api.app.main:app --host 0.0.0.0 --port 8000 --r
 aide = "python -m uvicorn apps.aide.app.main:app --host 127.0.0.1 --port 6932 --reload"
 run = "python -m kernel.runtime.main"
 
-lint = "python -m ruff check --fix --unsafe-fixes . && python -m mypy apps/ kernel/ engine/ packages/ tools/ platforms/ capabilities/ governances/ federations/ observabilitys/ securitys/ agents/ ai/ runtime/ schemas/ sdk/ validation/ services/ designs/ locales/"
+lint = "python -m ruff check --fix --unsafe-fixes . && python -m mypy apps/ kernel/ engine/ packages/ tools/ platforms/ capabilities/ federations/ observabilitys/ securitys/ agents/ ai/ runtime/ schemas/ sdk/ validation/ services/ designs/ locales/"
 format = "python -m ruff format ."
 
 test = "python -m pytest tests/"
@@ -316,7 +313,6 @@ eaos-civilization = { workspace = true }
 eaos-platforms = { workspace = true }
 eaos-designs = { workspace = true }
 eaos-locales = { workspace = true }
-eaos-platform = { workspace = true }
 eaos-kernel = { workspace = true }
 eaos-engine = { workspace = true }
 eaos-tools = { workspace = true }
@@ -332,7 +328,6 @@ pythonpath = [
     "tools",
     "kernel",
     "engine",
-    "governances",
     "federations",
     "observabilitys",
     "securitys",

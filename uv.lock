@@ -48,7 +48,6 @@ members = [
     "eaos-frameworks",
     "eaos-governance",
     "eaos-governance-loop",
-    "eaos-governances",
     "eaos-hr",
     "eaos-identity",
     "eaos-infrastructure",
@@ -909,25 +908,6 @@ version = "0.1.0"
 source = { editable = "packages/governance_loop" }
 
 [[package]]
-name = "eaos-governances"
-version = "0.1.0"
-source = { editable = "governances" }
-dependencies = [
-    { name = "jinja2" },
-    { name = "pydantic" },
-    { name = "pydantic-settings" },
-    { name = "structlog" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "jinja2", specifier = ">=3.1.6" },
-    { name = "pydantic", specifier = ">=2.6.0" },
-    { name = "pydantic-settings", specifier = ">=2.14.2" },
-    { name = "structlog", specifier = ">=25.1.0" },
-]
-
-[[package]]
 name = "eaos-hr"
 version = "0.1.0"
 source = { editable = "packages/hr" }
@@ -1109,7 +1089,6 @@ dependencies = [
     { name = "eaos-locales" },
     { name = "eaos-marketplace" },
     { name = "eaos-memory" },
-    { name = "eaos-platform" },
     { name = "eaos-platforms" },
     { name = "eaos-prediction" },
     { name = "eaos-reflection" },
@@ -1181,7 +1160,6 @@ requires-dist = [
     { name = "eaos-locales", editable = "locales" },
     { name = "eaos-marketplace", editable = "packages/marketplace" },
     { name = "eaos-memory", editable = "packages/memory" },
-    { name = "eaos-platform", editable = "packages/platform" },
     { name = "eaos-platforms", editable = "platforms" },
     { name = "eaos-prediction", editable = "packages/prediction" },
     { name = "eaos-reflection", editable = "packages/reflection" },
@@ -1564,8 +1542,6 @@ dependencies = [
     { name = "eaos-l2l-bus" },
     { name = "fastapi" },
     { name = "jinja2" },
-    { name = "pydantic-settings" },
-    { name = "structlog" },
 ]
 
 [package.metadata]
@@ -1573,8 +1549,6 @@ requires-dist = [
     { name = "eaos-l2l-bus", editable = "packages/l2l_bus" },
     { name = "fastapi", specifier = ">=0.110.0" },
     { name = "jinja2", specifier = ">=3.1.6" },
-    { name = "pydantic-settings", specifier = ">=2.14.2" },
-    { name = "structlog", specifier = ">=25.1.0" },
 ]
 
 [[package]]

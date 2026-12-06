@@ -7,6 +7,7 @@ on:
     branches: [main]
   schedule:
     - cron: "0 2 * * 1"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -28,11 +29,8 @@ jobs:
           python-version: "3.14"
           enable-cache: true
 
-      - name: Install Dependencies
-        run: uv sync --frozen --all-groups
-
       - name: Run Bandit Security Scanner
-        run: uv run bandit -r packages/ kernel/ engine/ apps/ -ll -q || true
+        run: uvx bandit -r packages/ kernel/ engine/ apps/ -ll -q || true
 
       - name: Run Trivy Vulnerability Scanner
         uses: aquasecurity/trivy-action@0.28.0

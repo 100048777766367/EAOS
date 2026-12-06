@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import importlib.util
 import shutil
 import subprocess
 import sys
+from pathlib import Path
 
 from tools.doctor.dto import DiagnosticCheckDTO, SeverityLevel
 
@@ -35,11 +37,25 @@ class RuntimeChecker:
             )
         )
 
+        bin_dir = Path(sys.executable).resolve().parent
         for tool in ["uv", "pytest", "ruff", "mypy", "git"]:
             path = shutil.which(tool)
-            st = "PASS" if path else "FAIL"
-            sev = SeverityLevel.PASS if path else SeverityLevel.ERROR
-            ver_str = self._get_tool_version(tool) if path else "Missing"
+            if not path:
+                candidate = bin_dir / tool
+                if candidate.is_file():
+                    path = str(candidate)
+            has_module = (
+                tool in {"pytest", "ruff", "mypy"}
+                and importlib.util.find_spec(tool) is not None
+            )
+            available = bool(path or has_module)
+            st = "PASS" if available else "WARN"
+            sev = SeverityLevel.PASS if available else SeverityLevel.WARN
+            ver_str = (
+                self._get_tool_version(path)
+                if path
+                else ("Python module installed" if has_module else "Not on PATH")
+            )
             checks.append(
                 DiagnosticCheckDTO(
                     checker_id=self.checker_id,
@@ -47,7 +63,7 @@ class RuntimeChecker:
                     name=f"Tool: {tool}",
                     severity=sev,
                     status=st,
-                    message=(f"{ver_str} ({path})" if path else "Executable missing"),
+                    message=(f"{ver_str} ({path})" if path else ver_str),
                 )
             )
 

@@ -7,7 +7,6 @@ from pathlib import Path
 from typing import Any
 
 import tools.validate.architecture_validator as val_mod
-
 from agents.base import AgentRole, AgentWorkResult
 
 

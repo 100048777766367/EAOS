@@ -1,22 +1,58 @@
-﻿"""EAOS Main API Gateway Assembly.
+"""EAOS Main API Gateway Assembly.
 
-Exposes core, governance, federation, sandbox, security, metrics, and intelligence APIs.
+Exposes core, governance, federation, sandbox, security, and intelligence APIs.
 """
 
-from typing import Final
+from __future__ import annotations
 
-from fastapi import FastAPI
+from importlib import import_module, util
+from typing import Any, Final
+
+from fastapi import FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
-from prometheus_fastapi_instrumentator import Instrumentator
-from starlette.exceptions import HTTPException as StarletteHTTPException
+from fastapi.responses import JSONResponse
+from starlette.exceptions import (
+    HTTPException as StarletteHTTPException,
+)
 
-from apps.api.app.exception_handlers import custom_api_exception_handler
+from apps.api.app.container import telemetry_service
+from apps.api.app.exception_handlers import (
+    custom_api_exception_handler,
+)
 from apps.api.app.lifespan import api_app_lifespan
-from apps.api.app.routers.dashboard import router as dashboard_router
-from apps.api.app.routers.identity import router as identity_router
 from apps.api.app.routers.master_routes import master_router
 from apps.api.app.settings import api_settings
-from apps.api.middleware.policy_middleware import PolicyEnforcementMiddleware
+from apps.api.middleware.policy_middleware import (
+    PolicyEnforcementMiddleware,
+)
+from platforms.telemetry.observability import EAOSObservabilityMiddleware
+
+
+def expose_metrics(app: FastAPI) -> None:
+    """Expose metrics when optional instrumentator is present and /metrics is unset."""
+    existing_paths = {getattr(route, "path", "") for route in app.routes}
+    if "/metrics" in existing_paths:
+        return
+    if util.find_spec("prometheus_fastapi_instrumentator") is None:
+        return
+    module = import_module("prometheus_fastapi_instrumentator")
+    instrumentator: Any = module.Instrumentator()
+    instrumentator.instrument(app).expose(app, endpoint="/metrics")
+
+
+async def global_unhandled_exception_handler(
+    request: Request,
+    exc: Exception,
+) -> JSONResponse:
+    """Catch-all exception handler to ensure CORS headers on 500 errors."""
+    return JSONResponse(
+        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        content={
+            "status": "ERROR",
+            "code": 500,
+            "detail": str(exc),
+        },
+    )
 
 
 def create_api_app() -> FastAPI:
@@ -27,31 +63,38 @@ def create_api_app() -> FastAPI:
         lifespan=api_app_lifespan,
     )
 
-    # Middlewares
-    # 1. CORS Middleware (Cho phép Web UI ở cổng 3002/4000 giao tiếp với API Gateway)
+    # 1. CORS Middleware (Hỗ trợ toàn bộ IP LAN, localhost và tunnel)
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["*"],
+        allow_origin_regex=r"^https?://.*",
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
     )
-    
-    # 2. Policy Guard Middleware
-    app.add_middleware(PolicyEnforcementMiddleware)
 
-    # Exception Handlers
-    app.add_exception_handler(
-        StarletteHTTPException, custom_api_exception_handler
+    # 2. Policy Guard & Live Observability Middleware
+    app.add_middleware(PolicyEnforcementMiddleware)
+    app.add_middleware(
+        EAOSObservabilityMiddleware,
+        metrics_repository=telemetry_service,
+        system_id="EAOS-GATEWAY",
     )
 
-    # Routers Assembly
-    app.include_router(dashboard_router)
-    app.include_router(identity_router)
+    # 3. Exception Handlers (Bắt trọn cả HTTP và Unhandled Exceptions)
+    app.add_exception_handler(
+        StarletteHTTPException,
+        custom_api_exception_handler,
+    )
+    app.add_exception_handler(
+        Exception,
+        global_unhandled_exception_handler,
+    )
+
+    # 4. Master Router Assembly (Single point of ingress)
     app.include_router(master_router)
 
-    # Expose Prometheus /metrics endpoint (Fixes 404 logs & enables observability)
-    Instrumentator().instrument(app).expose(app, endpoint="/metrics")
+    # 5. Observability Metrics
+    expose_metrics(app)
 
     return app
 

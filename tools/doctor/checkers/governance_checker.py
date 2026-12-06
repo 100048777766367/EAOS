@@ -7,7 +7,6 @@ from pathlib import Path
 from packages.governance.adapters.federated_boards_adapter import (
     FederatedGovernanceBoardsAdapter,
 )
-
 from tools.doctor.dto import DiagnosticCheckDTO, SeverityLevel
 
 

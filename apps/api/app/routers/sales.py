@@ -3,8 +3,9 @@
 from typing import Any
 
 from fastapi import APIRouter
-from packages.sales.application.use_cases import ProcessOrderUseCase
 from pydantic import BaseModel, ConfigDict
+
+from packages.sales.application.use_cases import ProcessOrderUseCase
 
 router = APIRouter(prefix="/v1/sales", tags=["Sales Capability"])
 

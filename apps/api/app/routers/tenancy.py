@@ -3,10 +3,13 @@
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Body
-from packages.tenancy.infrastructure.rls_adapter import RLSContextDTO
-from packages.tenancy.infrastructure.tenant_metering import TenantMeteringGuard, TenantQuotaCheck
 
 from apps.api.app.container import rls_adapter
+from packages.tenancy.infrastructure.rls_adapter import RLSContextDTO
+from packages.tenancy.infrastructure.tenant_metering import (
+    TenantMeteringGuard,
+    TenantQuotaCheck,
+)
 
 router = APIRouter(prefix="/tenancy", tags=["Tenancy"])
 

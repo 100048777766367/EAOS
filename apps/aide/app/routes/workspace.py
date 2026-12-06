@@ -2,6 +2,10 @@
 
 from typing import Annotated
 
+from fastapi import APIRouter, Depends, Request
+from fastapi.responses import HTMLResponse
+from fastapi.templating import Jinja2Templates
+
 from apps.aide.app.adapters.gateway_probe import probe_gateway
 from apps.aide.app.dependencies.settings import aide_settings
 from apps.aide.app.presenters.workspace_presenter import build_domain_surface
@@ -12,9 +16,6 @@ from apps.aide.app.services.integration import (
 )
 from apps.aide.app.services.workspace import build_workspace_state
 from apps.aide.app.settings import AideSettings
-from fastapi import APIRouter, Depends, Request
-from fastapi.responses import HTMLResponse
-from fastapi.templating import Jinja2Templates
 
 router = APIRouter(tags=["AIDE Workspace"])
 templates = Jinja2Templates(directory="apps/aide/templates")

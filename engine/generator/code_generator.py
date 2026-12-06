@@ -32,9 +32,7 @@ class CodeGeneratorEngine:
         spec: GenerationSpecDTO,
     ) -> GeneratedArtifactDTO:
         """Generates Python source code matching specification."""
-        code_content = (
-            f'"""Auto-generated code for {spec.target_module}."""\n\nfrom pydantic import BaseModel, ConfigDict\n'
-        )
+        code_content = f'"""Auto-generated code for {spec.target_module}."""\n\nfrom pydantic import BaseModel, ConfigDict\n'
         return GeneratedArtifactDTO(
             artifact_id=f"gen_{int(time.time())}",
             file_path=f"packages/{spec.target_module}/generated.py",

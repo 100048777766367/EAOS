@@ -3,8 +3,9 @@
 from typing import Any
 
 from fastapi import APIRouter
-from packages.crm.application.use_cases import IngestLeadUseCase
 from pydantic import BaseModel, ConfigDict
+
+from packages.crm.application.use_cases import IngestLeadUseCase
 
 router = APIRouter(prefix="/v1/crm", tags=["CRM Capability"])
 

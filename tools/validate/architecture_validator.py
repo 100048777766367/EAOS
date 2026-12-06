@@ -109,7 +109,9 @@ class ArchitectureValidator:
                     f"không được phép import ngoại biên '{imported_module}'."
                 )
 
-    def _check_naming_conventions(self, tree: ast.AST, file_path: Path, layer: str, file_name: str) -> None:
+    def _check_naming_conventions(
+        self, tree: ast.AST, file_path: Path, layer: str, file_name: str
+    ) -> None:
         for node in ast.walk(tree):
             if isinstance(node, ast.ClassDef):
                 class_name = node.name
@@ -155,7 +157,7 @@ class ArchitectureValidator:
             for neighbor in self.dependency_graph.get(node, []):
                 if visited.get(neighbor, 0) == 1:
                     self.violations.append(
-                        f"Circular Dependency: Phát hiện chu kỳ phụ thuộc vòng giữa hai gói '{node}' và '{neighbor}'."
+                        "Circular Dependency: Phát hiện chu kỳ phụ thuộc "                        f"vòng giữa hai gói '{node}' và '{neighbor}'."
                     )
                     return True
                 if visited.get(neighbor, 0) == 0 and dfs(neighbor):

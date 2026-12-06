@@ -19,6 +19,8 @@ class MarkdownReporter:
             "| :--- | :--- | :--- | :--- |",
         ]
 
-        lines.extend([f"| {c.category} | {c.name} | `{c.status}` | {c.message} |" for c in report.checks])
+        lines.extend(
+            [f"| {c.category} | {c.name} | `{c.status}` | {c.message} |" for c in report.checks]
+        )
 
         return "\n".join(lines)

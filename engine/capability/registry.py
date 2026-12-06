@@ -123,11 +123,19 @@ class EnterpriseCapabilityRegistry:
 
     def list_all(self) -> list[BusinessCapability]:
         """Returns list of all active BusinessCapabilities."""
-        return [bc for cap_id in list(self._plugins.keys()) if (bc := self.find_by_id(cap_id)) is not None]
+        return [
+            bc
+            for cap_id in list(self._plugins.keys())
+            if (bc := self.find_by_id(cap_id)) is not None
+        ]
 
     def list_capabilities(self) -> list[CapabilityMetadata]:
         """Returns metadata list for runtime discovery."""
-        return [p.metadata for p in self._plugins.values() if hasattr(p, "metadata") and p.metadata is not None]
+        return [
+            p.metadata
+            for p in self._plugins.values()
+            if hasattr(p, "metadata") and p.metadata is not None
+        ]
 
 
 # Backward compatibility alias

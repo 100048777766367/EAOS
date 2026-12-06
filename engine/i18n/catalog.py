@@ -13,7 +13,9 @@ class SupportedLocale(StrEnum):
 
 
 class TranslationCatalogProtocol(Protocol):
-    def get_text(self, key: str, locale: SupportedLocale | str = SupportedLocale.VIETNAMESE) -> str: ...
+    def get_text(
+        self, key: str, locale: SupportedLocale | str = SupportedLocale.VIETNAMESE
+    ) -> str: ...
 
 
 @dataclass(frozen=True, slots=True)

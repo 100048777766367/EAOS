@@ -69,10 +69,7 @@ class MultiProviderResilientGateway:
                 )
 
         # 2. Secondary: Groq
-        if (
-            self.settings.groq_api_key
-            and not self.settings.groq_api_key.startswith("toi-da-co")
-        ):
+        if self.settings.groq_api_key and not self.settings.groq_api_key.startswith("toi-da-co"):
             return LLMResponseDTO(
                 provider_used="groq",
                 model_used="llama3-70b-8832",
@@ -81,9 +78,8 @@ class MultiProviderResilientGateway:
             )
 
         # 3. Tertiary: OpenRouter
-        if (
-            self.settings.openrouter_api_key
-            and not self.settings.openrouter_api_key.startswith("toi-da-co")
+        if self.settings.openrouter_api_key and not self.settings.openrouter_api_key.startswith(
+            "toi-da-co"
         ):
             return LLMResponseDTO(
                 provider_used="openrouter",

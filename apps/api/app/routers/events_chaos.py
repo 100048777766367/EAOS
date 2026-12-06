@@ -3,17 +3,25 @@
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Body, Header, Response, status
+
+from apps.api.app.container import (
+    chaos_daemon,
+    knowledge_graph_adapter,
+    schema_verifier,
+    self_rewrite_repo,
+)
 from kernel.events.schema_registry import EventSchemaValidationDTO
 from kernel.events.stream_replay import EventStreamReplayEngine, EventStreamSnapshot
-from packages.knowledge_graph.application.dto import IngestGraphBatchCommand, NodeIngestDTO
+from packages.knowledge_graph.application.dto import (
+    IngestGraphBatchCommand,
+    NodeIngestDTO,
+)
 from packages.knowledge_graph.application.use_cases import IngestKnowledgeGraphUseCase
 from packages.knowledge_graph.domain.models import NodeType
 from packages.self_rewrite.application.dto import SelfRewriteRequest
 from packages.self_rewrite.application.use_cases import RunSelfRewriteUseCase
 from tools.chaos.chaos_daemon import ChaosDaemonStatusDTO
 from tools.chaos.chaos_engine import ChaosEngine, ChaosExperimentResult
-
-from apps.api.app.container import chaos_daemon, knowledge_graph_adapter, schema_verifier, self_rewrite_repo
 
 router = APIRouter(tags=["Events & Chaos"])
 

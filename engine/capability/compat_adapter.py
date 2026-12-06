@@ -2,11 +2,10 @@
 
 from typing import Any
 
-from packages.capability.compat.capability import BusinessCapability
-from packages.shared.governance.deprecation import deprecated_api
-
 from engine.capability.lifecycle import CapabilityLifecycleService
 from engine.capability.registry import CapabilityRegistry
+from packages.capability.compat.capability import BusinessCapability
+from packages.shared.governance.deprecation import deprecated_api
 
 
 class CapabilityCompatibilityAdapter:

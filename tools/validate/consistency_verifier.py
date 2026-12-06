@@ -26,7 +26,9 @@ class ConsistencyVerifier:
 
     def verify_consistency(self) -> ConsistencyReportDTO:
         """Verifies packages against capability traceability matrix."""
-        matrix_path = self.root_path / "knowledge" / "traceability" / "capability_traceability_matrix.json"
+        matrix_path = (
+            self.root_path / "knowledge" / "traceability" / "capability_traceability_matrix.json"
+        )
         mapped_packages: set[str] = set()
 
         if matrix_path.exists():

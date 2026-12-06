@@ -3,10 +3,11 @@
 from typing import Any
 
 from fastapi import APIRouter
+from pydantic import BaseModel, ConfigDict
+
 from packages.marketing.application.use_cases import (
     ExecuteKeywordResearchUseCase,
 )
-from pydantic import BaseModel, ConfigDict
 
 router = APIRouter(prefix="/v1/marketing", tags=["Marketing Capability"])
 

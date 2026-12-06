@@ -3,10 +3,11 @@
 from typing import Any
 
 from fastapi import APIRouter
+from pydantic import BaseModel, ConfigDict
+
 from packages.finance.application.use_cases import (
     RecordFinancialTransactionUseCase,
 )
-from pydantic import BaseModel, ConfigDict
 
 router = APIRouter(prefix="/v1/finance", tags=["Finance Capability"])
 

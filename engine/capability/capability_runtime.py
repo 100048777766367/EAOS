@@ -34,7 +34,9 @@ class CapabilityExecutionResultDTO(BaseModel):
 class CapabilityRuntimeEngine:
     """Runtime engine dispatching business commands to capability packages."""
 
-    def execute_capability(self, command: CapabilityExecutionCommandDTO) -> CapabilityExecutionResultDTO:
+    def execute_capability(
+        self, command: CapabilityExecutionCommandDTO
+    ) -> CapabilityExecutionResultDTO:
         """Executes business capability command dynamically."""
         start_time = time.perf_counter()
         logger.info(

@@ -3,11 +3,19 @@
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Body, HTTPException, status
-from platforms.security.post_quantum_signer import PostQuantumSignerEngine, ZKAttestationProof
+
+from apps.api.app.container import (
+    global_rate_limiter,
+    global_syslog_adapter,
+    global_waf_driver,
+    quantum_engine,
+)
+from platforms.security.post_quantum_signer import (
+    PostQuantumSignerEngine,
+    ZKAttestationProof,
+)
 from platforms.security.quantum_envelope import EncryptedEnvelopeDTO
 from platforms.security.vault_ephemeral import VaultEphemeralSigner
-
-from apps.api.app.container import global_rate_limiter, global_syslog_adapter, global_waf_driver, quantum_engine
 
 router = APIRouter(prefix="/security", tags=["Security"])
 
@@ -83,7 +91,9 @@ async def stream_wazuh_siem_event(event_payload: dict[str, Any]) -> dict[str, An
 
 
 @router.post("/cloudflare/block-ip")
-async def block_cloudflare_ip(ip_address: Annotated[str, Body(embed=True)]) -> dict[str, Any]:
+async def block_cloudflare_ip(
+    ip_address: Annotated[str, Body(embed=True)],
+) -> dict[str, Any]:
     rule = global_waf_driver.block_malicious_ip(ip_address)
     return {"status": "BLOCKED", "rule": rule.model_dump()}
 
@@ -121,9 +131,13 @@ async def generate_zkp_attest_proof(
         if not a_id:
             a_id = str(request.get("artifact_id", "artifact_1"))
         if not p_load:
-            p_load = str(request.get("payload", "dummy_payload"))
+            raw_payload = request.get("payload")
+            if raw_payload is not None:
+                p_load = str(raw_payload)
 
+    resolved_artifact = a_id or "artifact_1"
+    resolved_payload = p_load or f"canonical_artifact_payload:{resolved_artifact}"
     signer = PostQuantumSignerEngine()
     return signer.generate_compliance_proof(
-        artifact_id=a_id or "artifact_1", payload_data=p_load or "dummy_payload"
+        artifact_id=resolved_artifact, payload_data=resolved_payload
     )

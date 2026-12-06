@@ -46,7 +46,9 @@ class PackageRepositoryScanner:
                     continue
 
                 has_py = any(dir_path.glob("*.py"))
-                has_subdirs = any(p.is_dir() and p.name != "__pycache__" for p in dir_path.iterdir())
+                has_subdirs = any(
+                    p.is_dir() and p.name != "__pycache__" for p in dir_path.iterdir()
+                )
 
                 if has_py or has_subdirs:
                     init_file = dir_path / "__init__.py"
@@ -97,7 +99,8 @@ class PackageRepositoryScanner:
             app_readme = app / "README.md"
             if not app_readme.exists():
                 app_title = app.name.replace("_", " ").title()
-                content = f"# EAOS {app_title} Application\n\nExecutable application layer for {app_title}.\n"
+                content = (
+                    f"# EAOS {app_title} Application\n\n"                    f"Executable application layer for {app_title}.\n"                )
                 app_readme.write_text(content, encoding="utf-8")
                 count += 1
 

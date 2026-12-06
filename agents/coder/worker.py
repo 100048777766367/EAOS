@@ -4,11 +4,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from agents.base import AgentRole, AgentWorkResult
 from packages.solution_architecture.adapters.unified_patch_adapter import (
     UnifiedPatchAdapter,
 )
-
-from agents.base import AgentRole, AgentWorkResult
 
 
 class CoderWorker:

@@ -2,8 +2,9 @@
 
 from pathlib import Path
 
-from apps.aide.app.main import app
 from fastapi.testclient import TestClient
+
+from apps.aide.app.main import app
 
 client = TestClient(app)
 

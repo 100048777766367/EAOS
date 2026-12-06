@@ -55,7 +55,11 @@ class DockerChecker:
                         name=f"Container: {c_name}",
                         severity=(SeverityLevel.PASS if is_running else SeverityLevel.WARN),
                         status="PASS" if is_running else "WARN",
-                        message=("Container Running (24/7)" if is_running else "Container Stopped/Not Deployed"),
+                        message=(
+                            "Container Running (24/7)"
+                            if is_running
+                            else "Container Stopped/Not Deployed"
+                        ),
                     )
                 )
 

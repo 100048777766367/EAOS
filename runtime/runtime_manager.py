@@ -15,7 +15,6 @@ from governance.governance_runtime_engine import (
 from inventory.inventory_engine import InventoryEngine
 from logs.logging_engine import LoggingEngine
 from metrics.metrics_engine import MetricsEngine
-from models import RuntimeStateSnapshot
 from policies.policy_runtime_engine import PolicyRuntimeEngine
 from registry.service_registry_engine import (
     ServiceRegistryEngine,
@@ -24,6 +23,8 @@ from sessions.session_engine import SessionEngine
 from state.fsm_state_engine import FsmStateEngine
 from traces.quantum_runtime_ledger import QuantumRuntimeLedger
 from traces.trace_engine import TraceEngine
+
+from models import RuntimeStateSnapshot
 
 
 class RuntimeManager:

@@ -1,5 +1,7 @@
 """API Application Lifespan Events Manager."""
 
+from __future__ import annotations
+
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
@@ -11,7 +13,7 @@ logger = structlog.get_logger()
 
 @asynccontextmanager
 async def api_app_lifespan(app: FastAPI) -> AsyncGenerator[None]:
-    """Manages API Gateway Application startup and shutdown lifecycles."""
+    """Manage EAOS API Gateway startup and graceful shutdown lifecycle."""
     logger.info("Initializing EAOS API Gateway...", version=app.version)
     yield
     logger.info("Shutting down EAOS API Gateway gracefully...")

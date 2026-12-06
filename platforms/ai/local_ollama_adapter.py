@@ -27,7 +27,9 @@ class OllamaInferenceResponse(BaseModel):
 class LocalOllamaAdapter:
     """Adapter managing local Ollama inference and offline fallback."""
 
-    def generate_completion(self, prompt: str, model_name: str = "ollama/llama3") -> OllamaInferenceResponse:
+    def generate_completion(
+        self, prompt: str, model_name: str = "ollama/llama3"
+    ) -> OllamaInferenceResponse:
         """Generates completion locally or returns resilient offline fallback."""
         response_text = f"[EAOS Local Edge AI Response] Processed prompt: '{prompt[:30]}...'"
         return OllamaInferenceResponse(

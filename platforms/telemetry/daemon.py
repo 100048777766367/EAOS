@@ -34,6 +34,10 @@ class LiveTelemetryDaemon:
 
     def _check_degradation(self, dp: TelemetryDatapoint) -> bool:
         """Trả về trực tiếp kết quả đánh giá logic mảng Boolean."""
-        is_latency_degraded = "latency" in dp.metric_name.lower() and dp.value > self.latency_threshold_ms
-        is_error_degraded = "error_rate" in dp.metric_name.lower() and dp.value > self.error_rate_threshold
+        is_latency_degraded = (
+            "latency" in dp.metric_name.lower() and dp.value > self.latency_threshold_ms
+        )
+        is_error_degraded = (
+            "error_rate" in dp.metric_name.lower() and dp.value > self.error_rate_threshold
+        )
         return is_latency_degraded or is_error_degraded

@@ -53,7 +53,9 @@ class WASMSandboxRuntime:
                             return SandboxExecutionResult(
                                 success=False,
                                 execution_time_ms=round(elapsed, 3),
-                                output=(f"Security violation: forbidden module '{mod_name}' detected."),
+                                output=(
+                                    f"Security violation: forbidden module '{mod_name}' detected."
+                                ),
                                 memory_used_mb=0.1,
                             )
 

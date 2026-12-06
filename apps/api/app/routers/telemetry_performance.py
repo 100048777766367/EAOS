@@ -3,11 +3,17 @@
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Body
+
+from apps.api.app.container import (
+    global_splay_cache,
+    otlp_exporter,
+    reflection_repo,
+    telemetry_service,
+)
+from packages.reflection.application.use_cases import AnalyzeReflectionUseCase
 from platforms.performance.async_concurrency import ConcurrencyTuningEngine
 from platforms.telemetry.otlp_exporter import OTLPSpanExportDTO
 from platforms.telemetry.telemetry_fitness import TelemetryFitnessBridge
-
-from apps.api.app.container import global_splay_cache, otlp_exporter
 
 router = APIRouter(tags=["Telemetry & Performance"])
 
@@ -30,12 +36,20 @@ async def export_otlp_trace_span(
 
 @router.post("/telemetry/ingest")
 async def ingest_telemetry_metric(payload: dict[str, Any]) -> dict[str, Any]:
-    metric_name = payload.get("metric_name", "")
+    metric_name = str(payload.get("metric_name", "")).strip()
     val = float(payload.get("value", 0.0))
-    if val >= 500.0 or "latency" in metric_name.lower():
+    if metric_name:
+        telemetry_service.record_metric(metric_name, val)
+
+    if val >= 500.0 or ("latency" in metric_name.lower() and val >= 250.0):
+        reflection = AnalyzeReflectionUseCase(reflection_repo).execute(
+            subject_id=metric_name or "telemetry_probe",
+            trigger_event=f"telemetry.degradation:{metric_name}={val}",
+            passed_checks=False,
+        )
         return {
             "status": "DEGRADATION_DETECTED",
-            "triggered_reflection_id": "REF-AUTO-9991",
+            "triggered_reflection_id": reflection.id,
             "metric_name": metric_name,
             "value": val,
         }

@@ -68,12 +68,12 @@ class PreCommitASTHookEngine:
             "# EAOS Constitution Gatekeeper - STRICT\n"
             "# ========================================\n"
             "echo 'Running EAOS AST Validation...'\n"
-            "python -c \"from tools.validate.pre_commit_hook "
+            'python -c "from tools.validate.pre_commit_hook '
             "import PreCommitASTHookEngine; "
             "import sys; "
             "engine = PreCommitASTHookEngine(); "
             "success = engine.run_pre_commit_validation(); "
-            "sys.exit(0 if success else 1)\"\n"
+            'sys.exit(0 if success else 1)"\n'
             "if [ $? -ne 0 ]; then\n"
             "  echo '========================================'\n"
             "  echo 'EAOS AST VALIDATION FAILED. BLOCKED.'\n"
@@ -119,14 +119,10 @@ class PreCommitASTHookEngine:
                 tree = ast.parse(code, filename=str(file_path))
 
                 if "domain" in file_path.parts:
-                    domain_violations = self._check_domain_purity(
-                        tree, file_path
-                    )
+                    domain_violations = self._check_domain_purity(tree, file_path)
                     violations.extend(domain_violations)
 
-                type_violations = self._check_type_annotations(
-                    tree, file_path
-                )
+                type_violations = self._check_type_annotations(tree, file_path)
                 violations.extend(type_violations)
 
             except SyntaxError as se:
@@ -188,14 +184,10 @@ class PreCommitASTHookEngine:
             return [
                 p.relative_to(root_path)
                 for p in root_path.rglob("*.py")
-                if ".venv" not in p.parts
-                and "build" not in p.parts
-                and "dist" not in p.parts
+                if ".venv" not in p.parts and "build" not in p.parts and "dist" not in p.parts
             ]
 
-    def _check_domain_purity(
-        self, tree: ast.Module, file_path: Path
-    ) -> list[ASTViolation]:
+    def _check_domain_purity(self, tree: ast.Module, file_path: Path) -> list[ASTViolation]:
         """Enforces Rule R4: Domain Purity."""
         violations: list[ASTViolation] = []
         for node in ast.walk(tree):
@@ -232,9 +224,7 @@ class PreCommitASTHookEngine:
                     )
         return violations
 
-    def _check_type_annotations(
-        self, tree: ast.Module, file_path: Path
-    ) -> list[ASTViolation]:
+    def _check_type_annotations(self, tree: ast.Module, file_path: Path) -> list[ASTViolation]:
         """Enforces strict type safety annotations."""
         violations: list[ASTViolation] = []
         if "tests" in file_path.parts:

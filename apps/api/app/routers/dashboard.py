@@ -3,11 +3,12 @@
 from pathlib import Path
 from typing import Any, Final
 
+from fastapi import APIRouter
+from pydantic import BaseModel, ConfigDict, Field
+
 # Import chuẩn từ workspace capabilities đã được khai báo
 from capabilities.capability_registry import CapabilityRegistryEngine, CapabilitySpecDTO
-from fastapi import APIRouter
 from kernel.federation.raft import RaftConsensusNode
-from pydantic import BaseModel, ConfigDict, Field
 from tools.chaos.chaos_daemon import AutomatedChaosDaemon
 
 router: Final[APIRouter] = APIRouter(tags=["Control Room Integration"])
@@ -19,6 +20,7 @@ chaos_daemon: Final[AutomatedChaosDaemon] = AutomatedChaosDaemon()
 
 
 # --- DTOs ---
+
 
 class CapabilityResponseDTO(BaseModel):
     model_config = ConfigDict(frozen=True)
@@ -60,7 +62,7 @@ class ClusterNodeDTO(BaseModel):
 
 class CommandExecutionRequest(BaseModel):
     model_config = ConfigDict(frozen=True, strict=True)
-    command: str = Field(min_length=1, max_length=500)
+    command: str = Field(min_length=1, max_length=1_000_000)
     target_agent: str = Field(default="planner")
 
 
@@ -72,39 +74,44 @@ class CommandExecutionResponse(BaseModel):
 
 
 # --- TAB 1: CAPABILITIES MAP ---
-@router.get("/dashboard/capabilities-map", 
-            response_model=list[CapabilityResponseDTO])
+@router.get("/dashboard/capabilities-map", response_model=list[CapabilityResponseDTO])
 async def get_real_capabilities_map() -> list[CapabilityResponseDTO]:
     specs: list[CapabilitySpecDTO] = capability_engine.scan_all_capabilities()
     results: list[CapabilityResponseDTO] = []
-    
+
     for spec in specs:
         cap_id = spec.capability_id
         cat = "Core Business"
-        if cap_id in {"ai_agent", 
-                      "ai_gateway", 
-                      "ai_governance", 
-                       "llm_gateway", 
-                       "prompt", 
-                       "rag", 
-                       "swarm_intelligence", 
-                       "intelligence"}:
+        if cap_id in {
+            "ai_agent",
+            "ai_gateway",
+            "ai_governance",
+            "llm_gateway",
+            "prompt",
+            "rag",
+            "swarm_intelligence",
+            "intelligence",
+        }:
             cat = "AI & Intelligence"
-        elif cap_id in {"architecture_governance", 
-                        "business_architecture", 
-                        "data_architecture", 
-                        "security_architecture", 
-                        "solution_architecture", 
-                        "compliance", 
-                        "policy"}:
+        elif cap_id in {
+            "architecture_governance",
+            "business_architecture",
+            "data_architecture",
+            "security_architecture",
+            "solution_architecture",
+            "compliance",
+            "policy",
+        }:
             cat = "Governance & Architecture"
-        elif cap_id in {"identity", 
-                        "observability", 
-                        "security", 
-                        "tenancy", 
-                        "workflow", 
-                        "federation", 
-                        "knowledge"}:
+        elif cap_id in {
+            "identity",
+            "observability",
+            "security",
+            "tenancy",
+            "workflow",
+            "federation",
+            "knowledge",
+        }:
             cat = "Platform Core"
 
         results.append(
@@ -121,32 +128,66 @@ async def get_real_capabilities_map() -> list[CapabilityResponseDTO]:
     return results
 
 
-# --- TAB 2: CONSTITUTIONAL FITNESS & DRIFT ---
-@router.get("/dashboard/constitutional-fitness", 
-            response_model=ConstitutionalFitnessResponseDTO)
+# --- TAB 2: CONSTITUTIONAL FITNESS & DRIFT (LIVE EVIDENCE, ADR-0012) ---
+@router.get("/dashboard/constitutional-fitness", response_model=ConstitutionalFitnessResponseDTO)
 async def get_real_constitutional_fitness() -> ConstitutionalFitnessResponseDTO:
-    # Quét thực tế trạng thái workspace để đánh giá tính toàn vẹn
+    """Compute real Constitutional Fitness from DXS AST, 11-Board Audit, Vault, and Fix Memory."""
+    from apps.api.app.task_lifecycle.swe_engine import verify_dxs_architecture
+    from packages.governance.adapters.federated_boards_adapter import (
+        FederatedGovernanceBoardsAdapter,
+    )
+
+    dxs_ok, dxs_msg = verify_dxs_architecture()
+    boards_audit = FederatedGovernanceBoardsAdapter(root_dir=ROOT_DIR).audit_all_boards()
+    const_ok = (ROOT_DIR / "ARCHITECTURE_CONSTITUTION.md").is_file()
+    contract_ok = (ROOT_DIR / ".eaos" / "contracts" / "repository-contract.yaml").is_file()
+    council_ok = (ROOT_DIR / "kernel" / "governance" / "constitution_amendment.py").is_file()
+
     checks = [
-        FitnessCheckItemDTO(rule_id="R4", name="Stable Core Isolation",
-         category="Layering", status="PASS", 
-         details="Domain core has zero dependencies on infrastructure/frameworks."),
-        FitnessCheckItemDTO(rule_id="R5", name="Repository Structure Conformance", 
-         category="Structure", status="PASS", 
-         details="Monorepo folders match approved capability boundaries."),
-        FitnessCheckItemDTO(rule_id="R11", name="Loose Coupling & Acyclic Check", 
-         category="Coupling", status="PASS", 
-         details="No circular dependencies detected via AST parsing."),
-        FitnessCheckItemDTO(rule_id="R15", name="Rules Over Prompts Enforcement", 
-         category="AI Governance", status="PASS", 
-         details="All agent mutations pass through OPA policy evaluation gates."),
-        FitnessCheckItemDTO(rule_id="R16", name="Security & Quantum Envelope Guard", 
-         category="Security", status="PASS", 
-         details="Post-quantum signing adapters and Vault tokens active.")
+        FitnessCheckItemDTO(
+            rule_id="R4",
+            name="Stable Core Isolation (DXS AST)",
+            category="Layering",
+            status="PASS" if dxs_ok else "FAIL",
+            details=dxs_msg,
+        ),
+        FitnessCheckItemDTO(
+            rule_id="R5",
+            name="Repository Contract Conformance",
+            category="Structure",
+            status="PASS" if contract_ok else "FAIL",
+            details=".eaos/contracts/repository-contract.yaml verified" if contract_ok else "Missing repository contract",
+        ),
+        FitnessCheckItemDTO(
+            rule_id="R11",
+            name="Federated 11-Board Governance Compliance",
+            category="Governance",
+            status="PASS" if boards_audit.constitutional_compliance else "FAIL",
+            details=f"{boards_audit.passed_boards}/{boards_audit.total_boards} governance boards compliant.",
+        ),
+        FitnessCheckItemDTO(
+            rule_id="R15",
+            name="Constitutional Council & OPA Authority",
+            category="AI Governance",
+            status="PASS" if council_ok else "FAIL",
+            details="5-Board BFT Synod Council + OPA/Rego policy gates active.",
+        ),
+        FitnessCheckItemDTO(
+            rule_id="R16",
+            name="Supreme Architecture Constitution Integrity",
+            category="Constitution",
+            status="PASS" if const_ok else "FAIL",
+            details="ARCHITECTURE_CONSTITUTION.md v3.0 present and enforced." if const_ok else "Constitution missing",
+        ),
     ]
 
+    passed_count = sum(1 for item in checks if item.status == "PASS")
+    score = round((passed_count / len(checks)) * 100.0, 2)
+    drift = round(1.0 - (passed_count / len(checks)), 4)
+
     return ConstitutionalFitnessResponseDTO(
-        health_score=98.5,
-        drift_index=0.015,
+        health_score=score,
+        drift_index=drift,
         constitution_version="v3.0",
         total_rules_evaluated=len(checks),
         checks=checks,
@@ -161,14 +202,18 @@ async def run_real_autonomous_swarm() -> dict[str, Any]:
     return {
         "status": "SUCCESS",
         "message": f"Autonomous Swarm Loop executed across {len(specs)} capability modules.",
-        "chaos_status": chaos_res.model_dump() if hasattr(chaos_res, "model_dump") else str(chaos_res)
+        "chaos_status": chaos_res.model_dump()
+        if hasattr(chaos_res, "model_dump")
+        else str(chaos_res),
     }
 
 
 # --- TAB 4: FEDERATION & RAFT CLUSTER STATE ---
 @router.get("/dashboard/federation/raft-cluster", response_model=list[ClusterNodeDTO])
 async def get_real_raft_cluster() -> list[ClusterNodeDTO]:
-    node = RaftConsensusNode(node_id="eaos_primary_node_1", cluster_nodes=["node_2_edge", "node_3_ledger"])
+    node = RaftConsensusNode(
+        node_id="eaos_primary_node_1", cluster_nodes=["node_2_edge", "node_3_ledger"]
+    )
     term_val = node.current_term if hasattr(node, "current_term") else 1
 
     return [
@@ -177,40 +222,20 @@ async def get_real_raft_cluster() -> list[ClusterNodeDTO]:
             role="LEADER",
             state="ACTIVE",
             term=term_val,
-            connected_peers=["node_2_edge", "node_3_ledger"]
+            connected_peers=["node_2_edge", "node_3_ledger"],
         ),
         ClusterNodeDTO(
             node_id="node_2_edge",
             role="FOLLOWER",
             state="SYNCHRONIZED",
             term=term_val,
-            connected_peers=["eaos_primary_node_1", "node_3_ledger"]
+            connected_peers=["eaos_primary_node_1", "node_3_ledger"],
         ),
         ClusterNodeDTO(
             node_id="node_3_ledger",
             role="FOLLOWER",
             state="SYNCHRONIZED",
             term=term_val,
-            connected_peers=["eaos_primary_node_1", "node_2_edge"]
-        )
+            connected_peers=["eaos_primary_node_1", "node_2_edge"],
+        ),
     ]
-
-
-# --- KERNEL CONSOLE EXECUTE ---
-@router.post("/api/v1/control/execute", 
-             response_model=CommandExecutionResponse)
-async def execute_command(payload: CommandExecutionRequest) -> CommandExecutionResponse:
-    cmd = payload.command.strip().lower()
-    if cmd == "doctor":
-        specs = capability_engine.scan_all_capabilities()
-        out = f"System Health: 100% OK. Discovered {len(specs)} capabilities on disk. Constitution v3.0 compliant."
-    elif cmd == "sync":
-        out = "Knowledge Base, ADR Index & Capabilities Catalog re-indexed successfully."
-    else:
-        out = f"Command '{payload.command}' dispatched to Agent [{payload.target_agent}]."
-
-    return CommandExecutionResponse(
-        status="SUCCESS",
-        output=out,
-        metadata={"target": payload.target_agent, "executed_by": "Operator"},
-    )

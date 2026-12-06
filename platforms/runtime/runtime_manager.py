@@ -46,7 +46,9 @@ class RuntimeManagerEngine:
             is_active = False
 
             if sub_path.exists() and sub_path.is_dir():
-                files = [f for f in sub_path.iterdir() if f.is_file() and not f.name.startswith(".")]
+                files = [
+                    f for f in sub_path.iterdir() if f.is_file() and not f.name.startswith(".")
+                ]
                 file_count = len(files)
                 is_active = True
 

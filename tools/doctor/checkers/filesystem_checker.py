@@ -42,7 +42,11 @@ class FilesystemChecker:
                     name=name,
                     severity=(SeverityLevel.PASS if is_writable else SeverityLevel.ERROR),
                     status="PASS" if is_writable else "FAIL",
-                    message=(f"Writable ({rel_path})" if is_writable else f"Permission denied ({rel_path})"),
+                    message=(
+                        f"Writable ({rel_path})"
+                        if is_writable
+                        else f"Permission denied ({rel_path})"
+                    ),
                 )
             )
 

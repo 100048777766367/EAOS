@@ -41,7 +41,9 @@ class ContractRegistry:
         for proto_dir in self.contracts_dir.iterdir():
             if proto_dir.is_dir() and not proto_dir.name.startswith("."):
                 proto_type = self.PROTOCOL_MAP.get(proto_dir.name, "GENERIC_CONTRACT")
-                file_items = [f for f in proto_dir.iterdir() if f.is_file() and not f.name.startswith(".")]
+                file_items = [
+                    f for f in proto_dir.iterdir() if f.is_file() and not f.name.startswith(".")
+                ]
                 results.extend(
                     ContractMetadataDTO(
                         contract_id=file_path.stem,

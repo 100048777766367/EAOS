@@ -51,7 +51,9 @@ class ArchitectureCompiler:
             for f_name, f_type in fields.items():
                 code_lines.append(f"    {f_name}: {f_type}")
 
-            code_lines.append("    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))")
+            code_lines.append(
+                "    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))"
+            )
             code_lines.append("")
             code_lines.append("    model_config = ConfigDict(frozen=True)")
             code_lines.append("")
@@ -65,7 +67,8 @@ class ArchitectureCompiler:
 
         code_lines = [
             "from typing import Protocol",
-            "from domain.models import " + ", ".join([ent.get("name", "Artifact") for ent in entities]),
+            "from domain.models import "
+            + ", ".join([ent.get("name", "Artifact") for ent in entities]),
             "",
             "",
         ]
@@ -139,13 +142,17 @@ class ArchitectureCompiler:
         with open(index_file, "w", encoding="utf-8") as f:
             f.write(content)
 
-    def sync_current_context(self, score: int, active_packages_count: int, violations_count: int) -> None:
+    def sync_current_context(
+        self, score: int, active_packages_count: int, violations_count: int
+    ) -> None:
         ctx_file = self.docs_dir / "CURRENT_CONTEXT.md"
         if not ctx_file.exists():
             return
         content = ctx_file.read_text(encoding="utf-8")
         today_str = datetime.now(UTC).strftime("%Y-%m-%d")
-        content = re.sub(r"Last Updated:\s*\d{4}-\d{2}-\d{2}", f"Last Updated: {today_str}", content)
+        content = re.sub(
+            r"Last Updated:\s*\d{4}-\d{2}-\d{2}", f"Last Updated: {today_str}", content
+        )
         status_block = (
             f"Architecture Score : {score}/100\n"
             f"Active Packages    : {active_packages_count}\n"
@@ -154,7 +161,13 @@ class ArchitectureCompiler:
         if "=== STATUS DASHBOARD ===" in content:
             parts = content.split("=== STATUS DASHBOARD ===")
             sub_parts = parts[1].split("========================", 1)
-            content = parts[0] + "=== STATUS DASHBOARD ===\n" + status_block + "========================" + sub_parts[1]
+            content = (
+                parts[0]
+                + "=== STATUS DASHBOARD ===\n"
+                + status_block
+                + "========================"
+                + sub_parts[1]
+            )
         else:
             content += f"\n\n## === STATUS DASHBOARD ===\n{status_block}========================\n"
         with open(ctx_file, "w", encoding="utf-8") as f:

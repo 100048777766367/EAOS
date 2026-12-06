@@ -279,7 +279,9 @@ ollama_models/
 # They must never be committed to Git.
 #
 
-/.eaos/
+/.eaos/*
+!/.eaos/contracts/
+!/.eaos/contracts/**
 /.eaos-backups/
 /.eaos_ledger/
 

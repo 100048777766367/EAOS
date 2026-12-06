@@ -1,0 +1,16 @@
+﻿version: "1.0.0"
+kind: "RepositoryContract"
+metadata:
+  name: "eaos-core"
+  governance: "ARCHITECTURE_CONSTITUTION.md"
+boundaries:
+  apps:
+    allowed_dependencies: ["packages", "kernel", "dxs"]
+  packages:
+    allowed_dependencies: ["kernel"]
+  kernel:
+    allowed_dependencies: []
+quality_gates:
+  type_check: "mypy --strict"
+  linter: "ruff"
+  test_framework: "pytest"

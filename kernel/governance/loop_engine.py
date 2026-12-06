@@ -56,9 +56,17 @@ class GovernanceLoopEngine:
         elif trigger.loop_type == "ARCHITECTURE":
             # 2. Architecture Evolution Loop (Medium - Nhịp: Tuần/Tháng)
             # Thẩm định hiến pháp và chỉ mục quyết định kiến trúc (ADRs)
-            const_file = self.docs_dir / "ARCHITECTURE_CONSTITUTION.md"
+            const_file = (
+                self.root_dir / "ARCHITECTURE_CONSTITUTION.md"
+                if (self.root_dir / "ARCHITECTURE_CONSTITUTION.md").exists()
+                else self.docs_dir / "ARCHITECTURE_CONSTITUTION.md"
+            )
             meta_file = self.docs_dir / "architecture" / "EAOS_META_ARCHITECTURE.md"
-            adr_dir = self.docs_dir / "decisions"
+            adr_dir = (
+                self.docs_dir / "adr"
+                if (self.docs_dir / "adr").is_dir()
+                else self.docs_dir / "decisions"
+            )
 
             if not const_file.exists():
                 status = "FAILED"

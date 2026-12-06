@@ -1,0 +1,35 @@
+name: ADR Proposal
+description: Propose an Architecture Decision Record or Constitutional Amendment review
+title: "[ADR]: "
+labels: ["architecture", "adr"]
+body:
+  - type: input
+    id: scope
+    attributes:
+      label: Architectural Scope
+      placeholder: "e.g., kernel/governance, packages/knowledge, apps/api"
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context & Forces
+      description: Technical, business, or security forces motivating this decision.
+    validations:
+      required: true
+  - type: textarea
+    id: decision
+    attributes:
+      label: Proposed Decision & Trade-offs
+    validations:
+      required: true
+  - type: checkboxes
+    id: boards
+    attributes:
+      label: Impacted Federated Governance Boards
+      options:
+        - label: Architecture Board
+        - label: Security Board (VETO-capable)
+        - label: Governance Board (VETO-capable)
+        - label: Engineering / Quality Board
+        - label: Operations / Platform Board

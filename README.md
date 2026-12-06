@@ -1,14 +1,35 @@
 # EAOS — Enterprise Architecture Operating System (v3.0)
 
+[![CI Pipeline](https://github.com/100048777766367/EAOS/actions/workflows/ci.yml/badge.svg)](https://github.com/100048777766367/EAOS/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/100048777766367/EAOS/actions/workflows/codeql.yml/badge.svg)](https://github.com/100048777766367/EAOS/actions/workflows/codeql.yml)
+[![Security SAST](https://github.com/100048777766367/EAOS/actions/workflows/security.yml/badge.svg)](https://github.com/100048777766367/EAOS/actions/workflows/security.yml)
+![Python 3.14+](https://img.shields.io/badge/python-3.14%2B-blue.svg)
+![Constitution v3.0](https://img.shields.io/badge/constitution-v3.0%20Centennial-0f766e.svg)
+
 > **Executable Enterprise Architecture · Governed Autonomous Engineering · Zero-Trust Constitutional Operations**
 
 EAOS transforms Enterprise Architecture from static slide decks and drifting documentation into executable software governed by policy-as-code (OPA/Rego), BFT Synod consensus, cryptographic evidence ledgers, and live observability.
 
 ---
 
-## Key Capabilities
+## System Architecture
 
-- **Constitutional Amendment Council (`kernel/governance/`):** 5-Board Federated Council (`Governance`, `Security`, `Architecture`, `Quality`, `Knowledge`) enforcing OPA/Rego gates, hard Security/Governance VETO rules, DXS AST checks, and BFT Synod quorum (`>= 4` nodes / `>= 3` approvals).
+```mermaid
+flowchart LR
+    Human["Human / Operator / CI"] --> Gateway["API Gateway (apps/api) & Thin UI (apps/aide)"]
+    Gateway --> Policy["OPA / Rego Guard & 5-Board Constitutional Council (kernel/)"]
+    Gateway --> SWE["Closed-Loop Autonomous SWE Engine (3-Cycle Repair + Atomic Rollback)"]
+    Gateway --> DXS["DXS Validator & AST Boundary Checker (dxs/)"]
+    SWE --> Vault["Dual-Mode Knowledge Vault (RepoDocs default / Optional Obsidian)"]
+    SWE --> History["Postmortem Self-Learning (ERROR_HISTORY.md)"]
+    Gateway --> Telemetry["Live Prometheus /metrics · Loki Logs · Grafana Dashboards"]
+```
+
+---
+
+## Core Enterprise Capabilities
+
+- **Constitutional Amendment Council (`kernel/governance/`):** 5-Board Federated Council (`Governance`, `Security`, `Architecture`, `Quality`, `Knowledge`) enforcing OPA/Rego gates, hard Security/Governance VETO rules, DXS AST compliance, and BFT Synod quorum (`>= 4` nodes / `>= 3` approvals).
 - **Closed-Loop Autonomous SWE Engine (`eaos_swe_agent.py`, `apps/api/app/task_lifecycle/`):** Tri-loop verification and self-repair (up to 3 cycles) with pre-mutation atomic snapshot rollback, crash-safe WAL replay, and postmortem self-learning (`docs/operations/ERROR_HISTORY.md`).
 - **DXS — Developer Experience & Architecture System (`dxs/`, `tools/cli/main.py`):** Live repository doctor (`10/10`), validation (`14/14`), AST boundary enforcement (`6/6` rules), and timed benchmark runner.
 - **Dual-Mode Knowledge Vault (`packages/knowledge/`):** Portable in-repo documentation mode (`EAOS_VAULT_PROVIDER=docs`) for public GitHub and enterprise Docker/Linux deployments, plus optional hot-pluggable local Obsidian adapter via `.env`.
@@ -26,7 +47,7 @@ EAOS transforms Enterprise Architecture from static slide decks and drifting doc
 | [GOVERNANCE.md](GOVERNANCE.md) & [docs/ADR_INDEX.md](docs/ADR_INDEX.md) | Decision hierarchy and Architecture Decision Records (`docs/adr/`) |
 | [docs/operations/PRODUCTION_GITHUB_RELEASE_CHECKLIST.md](docs/operations/PRODUCTION_GITHUB_RELEASE_CHECKLIST.md) | Stage 5–6 Production, Docker, Telemetry, and GitHub Release runbook |
 | [reports/ARB_AUDIT_REPORT_2026-11-27.md](reports/ARB_AUDIT_REPORT_2026-11-27.md) | Evidence-backed Architecture Review Board (ARB) verification report |
-| [SECURITY.md](SECURITY.md) & [CONTRIBUTING.md](CONTRIBUTING.md) | Security disclosure policy and contributor quality gates |
+| [CHANGELOG.md](CHANGELOG.md) · [SECURITY.md](SECURITY.md) · [CONTRIBUTING.md](CONTRIBUTING.md) | Release history, security disclosure policy, and contributor quality gates |
 
 ---
 
@@ -52,7 +73,7 @@ EAOS/
 ## Quick Start (Python 3.14 + `uv`)
 
 ```bash
-# 1. Install dependencies
+# 1. Install locked dependencies
 uv sync --frozen --all-groups
 
 # 2. Configure environment (defaults to portable in-repo docs vault)

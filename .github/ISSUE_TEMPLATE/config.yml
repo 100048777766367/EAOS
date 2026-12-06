@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security Vulnerability Reporting
+    url: https://github.com/100048777766367/EAOS/security/advisories/new
+    about: Please report security vulnerabilities privately via GitHub Security Advisories.
+  - name: Architecture Constitution & Documentation
+    url: https://github.com/100048777766367/EAOS/blob/main/docs/README.md
+    about: Review authoritative EAOS v3.0 architecture, ADR, and stakeholder documentation.

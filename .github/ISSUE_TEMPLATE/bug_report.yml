@@ -1,0 +1,39 @@
+name: Bug Report
+description: Report a verifiable defect in EAOS runtime, DXS, Governance Council, or CI/CD
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Problem Summary
+      description: Clear description of what failed and where.
+    validations:
+      required: true
+  - type: dropdown
+    id: subsystem
+    attributes:
+      label: Affected Subsystem
+      options:
+        - apps/api (Enterprise Gateway)
+        - apps/aide (Human Gateway UI)
+        - kernel/governance (Constitutional Council / Merkle)
+        - dxs (Developer Experience System)
+        - packages (Domain Capability Packages)
+        - infra / Docker / CI-CD
+        - observability / Telemetry
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction Steps & Command Output
+      description: Exact commands, inputs, and traceback/logs.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+    validations:
+      required: true

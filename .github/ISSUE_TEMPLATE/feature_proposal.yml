@@ -1,0 +1,28 @@
+name: Feature Proposal
+description: Propose a new EAOS capability aligned with Stakeholder & Customer Model
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem Statement & Target Stakeholder
+      description: Which stakeholder/customer class (from docs/STAKEHOLDER_AND_CUSTOMER_MODEL.md) needs this and why?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Capability & Contract Surface
+      description: Describe the domain boundary, ports, APIs, and acceptance criteria.
+    validations:
+      required: true
+  - type: checkboxes
+    id: alignment
+    attributes:
+      label: Constitutional Alignment
+      options:
+        - label: Checked against ARCHITECTURE_CONSTITUTION.md v3.0 (P1-P12)
+          required: true
+        - label: Includes verifiable tests and zero-fake acceptance criteria
+          required: true

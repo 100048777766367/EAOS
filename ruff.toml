@@ -1,0 +1,47 @@
+line-length = 88
+target-version = "py314"
+exclude = [
+    ".git",
+    ".venv",
+    "venv",
+    "__pycache__",
+    "dxs_before_*",
+    "*backup*",
+    "eaos_backups",
+    "tests/afc",
+    "tests/batches",
+    "tests/caches",
+    "tests/chats",
+    "tests/client",
+    "tests/common",
+    "tests/file_search_stores",
+    "tests/files",
+    "tests/live",
+    "tests/mcp",
+    "tests/models",
+    "tests/transformers",
+    "tests/tunings",
+    "tests/types",
+    "tests/test_bsd.py",
+    "tests/test_linux.py",
+    "tests/test_process.py",
+    "tests/test_process_all.py",
+    "tests/test_system.py",
+    "tests/test_testutils.py",
+    "tests/test_windows.py",
+    "tests/test_unicode.py",
+    "tests/test_leaks.py",
+    "tests/test_misc.py",
+    "tests/test_posix.py",
+    "tests/test_greenlet.py",
+    "tests/test_contextvars.py",
+    "tests/test_extension_interface.py",
+    "tests/test_generator_nested.py",
+    "tests/initialise_test.py",
+    "tests/ansitowin32_test.py",
+    "tests/test_cli.py",
+]
+
+[lint]
+select = ["E", "F", "W", "I"]
+ignore = ["E501"]

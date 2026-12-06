@@ -417,3 +417,35 @@ Thumbs.db
 
 /.eaos-local-*
 /.eaos-local_*
+
+# Frontend artifacts
+apps/aide/node_modules/
+apps/aide/dist/
+apps/aide/.env.local
+*.log
+
+# Documentation builds & Security scan outputs
+/site/
+docs/_build/
+trivy-results.sarif
+test-results-*.xml
+
+
+# ============================================================
+# 21. LOCAL REFERENCE ARCHIVES, DUMPS & WORKSTATION BACKUPS
+# (Kept locally as reference/test resources; never pushed to GitHub)
+# ============================================================
+/.eaos_*_backup_*/
+/.eaos-backups/
+/.eaos_runtime_forensics/
+*.bak-*
+/*_all.txt
+/*_full_source.txt
+/aide_all_code*.txt
+/aide_task_lifecycle_debug*.txt
+/test.txt
+/test_migration_log.txt
+/*.pt
+/runtime/traces/*.jsonl
+/runtime/traces/*.log
+/runtime/evidence/

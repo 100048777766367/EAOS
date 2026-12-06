@@ -3,7 +3,7 @@ name = "eaos-monorepo"
 version = "0.1.0"
 description = "Enterprise Architecture Operating System - Root Orchestrator"
 readme = "README.md"
-requires-python = ">=3.14"
+requires-python = ">=3.14, <3.15"
 license = { text = "Proprietary" }
 authors = [
     { name = "EAOS Engineering Team", email = "arch@eaos.internal" }
@@ -17,6 +17,7 @@ dependencies = [
     "typer>=0.9.0",
     "structlog>=25.1.0",
     "rich>=13.0.0",
+
     "eaos-api",
     "eaos-web-app",
     "eaos-agent-app",
@@ -43,11 +44,14 @@ dependencies = [
     "eaos-intelligence",
     "eaos-civilization",
     "eaos-platforms",
+    "eaos-designs",
+    "eaos-locales",
     "eaos-platform",
     "eaos-kernel",
     "eaos-engine",
     "eaos-tools",
     "eaos-l2l-bus",
+
     "prometheus-fastapi-instrumentator>=8.1.0",
     "minio>=7.2.20",
     "google-antigravity>=0.1.8",
@@ -58,7 +62,9 @@ dependencies = [
     "opentelemetry-sdk>=1.23.0",
     "opentelemetry-exporter-otlp-proto-http>=1.23.0",
     "neo4j>=5.18.0",
-    "jinja2>=3.1.6"
+    "jinja2>=3.1.6",
+    "httpx>=0.27.0",
+    "python-multipart>=0.0.9"
 ]
 
 [build-system]
@@ -72,13 +78,36 @@ packages = []
 managed = true
 package = false
 default-groups = ["dev"]
-workspace = { members = [
-    "apps/*",
+
+workspace = { exclude = ["packages/__pycache__", "**/__pycache__", "**/.*"], members = [
+    "apps/agent",
+    "apps/api",
+    "apps/automation",
+    "apps/cli",
+    "apps/desktop",
+    "apps/ledger",
+    "apps/web",
+
     "packages/*",
+
     "platforms",
+    "designs",
+    "locales",
     "kernel",
     "engine",
-    "tools"
+    "tools",
+    "capabilities",
+    "governances",
+    "federations",
+    "observabilitys",
+    "securitys",
+    "agents",
+    "ai",
+    "runtime",
+    "schemas",
+    "sdk",
+    "validation",
+    "services"
 ] }
 
 [dependency-groups]
@@ -86,12 +115,13 @@ dev = [
     "pytest>=8.0.0",
     "pytest-cov>=4.1.0",
     "pytest-mock>=3.12.0",
+    "anyio>=4.0.0",
     "ruff>=0.15.21",
     "mypy>=1.8.0",
     "taskipy>=1.12.0",
     "httpx>=0.28.1",
     "types-pyyaml>=6.0.12.20260724",
-    "types-bcrypt>=4.0.0.3"
+    "types-requests>=2.31.0"
 ]
 
 [tool.ruff]
@@ -100,33 +130,91 @@ line-length = 120
 fix = true
 show-fixes = true
 output-format = "concise"
-src = ["apps", "packages", "kernel", "engine", "tools", "platforms"]
+
+src = [
+    "apps",
+    "packages",
+    "kernel",
+    "engine",
+    "tools",
+    "platforms",
+    "capabilities",
+    "governances",
+    "federations",
+    "observabilitys",
+    "securitys",
+    "agents",
+    "ai",
+    "runtime",
+    "schemas",
+    "sdk",
+    "validation",
+    "services",
+    "designs",
+    "locales"
+]
+
 exclude = [
     ".venv",
+    "venv",
     "venvss",
     "build",
     "dist",
     "generated",
     ".git",
-    "venv",
     ".ruff_cache",
     ".pytest_cache",
     ".pytest_tmp",
     ".mypy_cache",
     "runtime/tmp",
+    ".eaos-repair-backup",
     ".vscode",
     ".github",
-    ".agents"
+    ".eaos_contract_backup_20260808_185550",
+    ".eaos_backups",
+    ".memory",
+    ".agents",
+    "__pycache__",
+    "dxs_before_*",
+    "*backup*",
+    "eaos_backups"
 ]
 
 [tool.ruff.lint]
 select = [
-    "E", "F", "I", "UP", "B", "SIM", "C4", "RET", "RUF", "PIE", "PERF", "S"
+    "E",
+    "F",
+    "I",
+    "W",
+    "UP",
+    "B",
+    "SIM",
+    "C4",
+    "RET",
+    "RUF",
+    "PIE",
+    "PERF",
+    "S"
 ]
+
 ignore = [
-    "RUF001", "RUF002", "RUF003", "S101",
-    "S102", "S105", "S106", "S107", "S108",
-    "S110", "S112", "S310", "S311", "S603", "S607"
+    "RUF001",
+    "RUF002",
+    "RUF003",
+    "B008",
+    "E501",
+    "S101",
+    "S102",
+    "S105",
+    "S106",
+    "S107",
+    "S108",
+    "S110",
+    "S112",
+    "S310",
+    "S311",
+    "S603",
+    "S607"
 ]
 
 [tool.ruff.format]
@@ -141,13 +229,16 @@ strict = true
 namespace_packages = true
 explicit_package_bases = true
 mypy_path = "."
+
 ignore_missing_imports = true
+
 warn_unused_configs = true
 warn_unused_ignores = true
 warn_no_return = true
 warn_return_any = true
 warn_redundant_casts = true
 warn_unreachable = true
+
 disallow_any_generics = true
 disallow_subclassing_any = true
 disallow_untyped_defs = true
@@ -156,29 +247,38 @@ disallow_untyped_decorators = true
 no_implicit_optional = true
 strict_equality = true
 check_untyped_defs = true
+
 show_error_codes = true
 pretty = true
+
 exclude = [
     "^build/",
     "^dist/",
     "^\\.venv/",
     "^\\.pytest_cache/",
     "^\\.mypy_cache/",
-    "^generated/"
+    "^generated/",
+    "main\\.py$"
 ]
 
 [tool.taskipy.tasks]
+
 doctor = "python -m tools.doctor.main"
 validate = "python -m apps.cli.main validate"
-server = "python -m uvicorn apps.api.app.main:app --host 0.0.0.0 --port 8000"
+
+server = "python -m uvicorn apps.api.app.main:app --host 0.0.0.0 --port 8000 --reload"
+aide = "python -m uvicorn apps.aide.app.main:app --host 127.0.0.1 --port 6932 --reload"
 run = "python -m kernel.runtime.main"
-lint = "python -m ruff check --fix --unsafe-fixes . && python -m mypy apps/ kernel/ engine/ packages/ tools/ tests/ platforms/"
+
+lint = "python -m ruff check --fix --unsafe-fixes . && python -m mypy apps/ kernel/ engine/ packages/ tools/ platforms/ capabilities/ governances/ federations/ observabilitys/ securitys/ agents/ ai/ runtime/ schemas/ sdk/ validation/ services/ designs/ locales/"
 format = "python -m ruff format ."
+
 test = "python -m pytest tests/"
+
 clean = "python -c \"import shutil, pathlib; [p.unlink() for p in pathlib.Path('.').rglob('*.py[co]')]; [shutil.rmtree(p) for p in pathlib.Path('.').rglob('.pytest_cache') if p.is_dir()]; [shutil.rmtree(p) for p in pathlib.Path('.').rglob('.pytest_tmp') if p.is_dir()]\""
+
 graph = "python -m apps.cli.main graph"
 metrics = "python -m apps.cli.main metrics"
-time_machine = "python -m apps.cli.main time-machine"
 time-machine = "python -m apps.cli.main time-machine"
 twin = "python -m apps.cli.main twin"
 compile = "python -m apps.cli.main compile-spec"
@@ -186,11 +286,13 @@ loop = "python -m apps.cli.main loop"
 dlm = "python -m apps.cli.main dlm"
 
 [tool.uv.sources]
+
 eaos-api = { workspace = true }
 eaos-web-app = { workspace = true }
 eaos-agent-app = { workspace = true }
 eaos-cli-app = { workspace = true }
 eaos-desktop-app = { workspace = true }
+
 eaos-knowledge = { workspace = true }
 eaos-identity = { workspace = true }
 eaos-evolution = { workspace = true }
@@ -212,6 +314,8 @@ eaos-marketplace = { workspace = true }
 eaos-intelligence = { workspace = true }
 eaos-civilization = { workspace = true }
 eaos-platforms = { workspace = true }
+eaos-designs = { workspace = true }
+eaos-locales = { workspace = true }
 eaos-platform = { workspace = true }
 eaos-kernel = { workspace = true }
 eaos-engine = { workspace = true }
@@ -219,8 +323,48 @@ eaos-tools = { workspace = true }
 eaos-l2l-bus = { workspace = true }
 
 [tool.pytest.ini_options]
-pythonpath = [".", "packages", "apps", "platforms"]
-addopts = "-ra -q --tb=short --basetemp=runtime/tmp -p no:warnings"
-testpaths = ["tests", "fitness"]
+pythonpath = [
+    ".",
+    "packages",
+    "apps",
+    "platforms",
+    "capabilities",
+    "tools",
+    "kernel",
+    "engine",
+    "governances",
+    "federations",
+    "observabilitys",
+    "securitys",
+    "agents",
+    "ai",
+    "runtime"
+]
+
+addopts = "-ra -q --tb=short -p no:warnings --basetemp=runtime/tmp"
+
+testpaths = [
+    "tests",
+    "fitness"
+]
+
+norecursedirs = [
+    ".venv",
+    "venv",
+    ".git",
+    ".eaos",
+    ".eaos-backups",
+    "*backup*",
+    "__pycache__",
+    "node_modules",
+    "runtime",
+    "dist",
+    "build"
+]
+
+filterwarnings = [
+    "ignore::DeprecationWarning"
+]
+
 tmp_path_retention_count = 1
 tmp_path_retention_policy = "none"

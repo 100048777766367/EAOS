@@ -30,7 +30,9 @@ class ScriptManager:
     def execute_script(self, script_name: str, args: list[str]) -> ScriptExecutionResult:
         """Thực thi script vận hành với kiểm toán bằng chứng."""
         output = f"Executed {script_name} with args {args}"
-        proof = QuantumScriptLedger.generate_script_proof(script_name, {"args": args, "output": output})
+        proof = QuantumScriptLedger.generate_script_proof(
+            script_name, {"args": args, "output": output}
+        )
         return ScriptExecutionResult(
             script_id=script_name,
             exit_code=0,
@@ -40,4 +42,5 @@ class ScriptManager:
 
     def simulate_script_run(self, script_name: str, dry_run_args: list[str]) -> dict[str, Any]:
         """Mô phỏng tác động thực thi script."""
-        return DryRunScriptSimulator.simulate_execution(script_name, dry_run_args)
+        raw = DryRunScriptSimulator.simulate_execution(script_name, dry_run_args)
+        return dict(raw) if isinstance(raw, dict) else {}

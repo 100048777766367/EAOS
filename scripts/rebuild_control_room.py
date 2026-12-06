@@ -356,7 +356,7 @@ async def process_control_instruction(
     diff_output = ""
     patch_msg = ""
     match = re.search(
-        r"FILENAME:\s*([^\n\r]+)\s*```(?:python)?\s*([\s\S]*?)```",
+        r"FILENAME:\\s*([^\n\r]+)\\s*```(?:python)?\\s*([\\s\\S]*?)```",
         llm_response,
     )
     if match:

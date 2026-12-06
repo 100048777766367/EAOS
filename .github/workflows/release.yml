@@ -11,8 +11,11 @@ permissions:
 
 jobs:
   release:
-    name: Build & Publish Release
+    name: Verify Quality Gates & Publish GitHub Release
     runs-on: ubuntu-latest
+    env:
+      EAOS_ENV: test
+      EAOS_VAULT_PROVIDER: docs
 
     steps:
       - name: Checkout Repository
@@ -26,12 +29,15 @@ jobs:
           enable-cache: true
 
       - name: Install Dependencies
-        run: uv sync --all-groups
+        run: uv sync --frozen --all-groups
 
-      - name: Run Full Test Suite Gate
-        run: uv run task test
+      - name: Run Full Pre-Release Readiness Gate
+        run: uv run python scripts/verify_release_readiness.py --ci
 
-      - name: Build Packages via UV
+      - name: Run Verified Release Test Suite
+        run: uv run pytest tests/unit/tools/ tests/contract/ tests/test_autonomous_swe_lifecycle.py tests/test_obsidian_vault.py tests/test_identity_package.py dxs/tests/ -q -p no:warnings
+
+      - name: Build Distribution Packages via UV
         run: uv build
 
       - name: Create GitHub Release

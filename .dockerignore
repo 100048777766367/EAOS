@@ -1,0 +1,91 @@
+# ==============================================================================
+# EAOS Production .dockerignore
+# Minimize Docker build context size and prevent secret/artifact leakage
+# ==============================================================================
+
+# Version control & CI/AI tooling
+.git
+.gitignore
+.gitattributes
+.github
+.agents
+.cursor
+.cursorrules
+.windsurfrules
+.aiderignore
+.antigravityignore
+.devcontainer
+.vscode
+.idea
+
+# Python environments & caches
+.venv
+venv
+venvss
+__pycache__
+*.py[cod]
+*$py.class
+.pytest_cache
+.pytest_tmp
+.mypy_cache
+.ruff_cache
+.coverage
+.coverage.*
+htmlcov
+*.egg-info
+dist
+build
+
+# Secrets & local environment files (NEVER copy into images)
+.env
+.env.*
+!.env.example
+secrets/
+credentials/
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+*.secret
+
+# Local EAOS state, backups & forensics
+.eaos/
+.eaos-backups/
+.eaos_ledger/
+.eaos_*/
+*backup*
+*.bak
+*.bak-*
+*.backup
+*.old
+*.orig
+
+# Tests, documentation builds & non-runtime files
+tests/
+docs/_build/
+site/
+artifacts/
+reports/
+data/
+runtime/tmp/
+runtime/logs/
+runtime/traces/
+runtime/backups/
+*.log
+*.tmp
+*.temp
+*.db
+*.sqlite
+*.sqlite3
+
+# Frontend node caches & large text dumps
+node_modules/
+**/node_modules/
+apps/aide/dist/
+aide_full_source.txt
+api_full_source.txt
+aide_all_code*.txt
+test_migration_log.txt
+trivy-results.sarif
+test-results*.xml

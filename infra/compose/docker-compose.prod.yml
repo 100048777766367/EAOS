@@ -1,20 +1,28 @@
-version: '3.8'
-
 services:
   eaos-postgres-prod:
     image: pgvector/pgvector:pg16
     container_name: eaos-postgres-prod
-    restart: always
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - SETGID
+      - SETUID
     environment:
-      POSTGRES_DB: eaos
-      POSTGRES_USER: eaos
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-eaos_secure_pass_2026}
+      POSTGRES_DB: ${POSTGRES_DB:-eaos}
+      POSTGRES_USER: ${POSTGRES_USER:-eaos}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-CHANGE_ME_IN_PROD}
     ports:
-      - "5433:5432"
+      - "127.0.0.1:5433:5432"
     volumes:
       - postgres_prod_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U eaos -d eaos"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-eaos} -d ${POSTGRES_DB:-eaos}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -22,9 +30,16 @@ services:
   eaos-redis-prod:
     image: redis:7-alpine
     container_name: eaos-redis-prod
-    restart: always
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - SETGID
+      - SETUID
     ports:
-      - "6380:6379"
+      - "127.0.0.1:6380:6379"
     volumes:
       - redis_prod_data:/data
     healthcheck:
@@ -36,46 +51,172 @@ services:
   eaos-neo4j-prod:
     image: neo4j:5-community
     container_name: eaos-neo4j-prod
-    restart: always
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - SETGID
+      - SETUID
     environment:
-      NEO4J_AUTH: neo4j/password
+      NEO4J_AUTH: ${NEO4J_AUTH:-neo4j/CHANGE_ME_IN_PROD}
     ports:
-      - "7474:7474"
-      - "7687:7687"
+      - "127.0.0.1:7474:7474"
+      - "127.0.0.1:7687:7687"
     volumes:
       - neo4j_prod_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget --quiet --tries=1 --spider http://localhost:7474/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
 
   eaos-minio-prod:
-    image: minio/minio
+    image: minio/minio:RELEASE.2025-02-28T09-55-16Z
     container_name: eaos-minio-prod
-    restart: always
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
     command: server /data --console-address ":9001"
     environment:
-      MINIO_ROOT_USER: minioadmin
-      MINIO_ROOT_PASSWORD: minioadmin
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-eaos_minio_admin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-CHANGE_ME_IN_PROD}
     ports:
-      - "9000:9000"
-      - "9001:9001"
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
     volumes:
       - minio_prod_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:9000/minio/health/live || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
 
   eaos-qdrant-prod:
-    image: qdrant/qdrant:latest
+    image: qdrant/qdrant:v1.13.4
     container_name: eaos-qdrant-prod
-    restart: always
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
     ports:
-      - "6333:6333"
+      - "127.0.0.1:6333:6333"
     volumes:
       - qdrant_prod_data:/qdrant/storage
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/6333'"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
 
   eaos-ollama-prod:
     image: ollama/ollama:latest
     container_name: eaos-ollama-prod
-    restart: always
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
     ports:
-      - "11434:11434"
+      - "127.0.0.1:11434:11434"
     volumes:
       - ollama_prod_data:/root/.ollama
+
+  eaos-loki-prod:
+    image: grafana/loki:3.1.1
+    container_name: eaos-loki-prod
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    command: -config.file=/etc/loki/local-config.yaml
+    ports:
+      - "127.0.0.1:3100:3100"
+    volumes:
+      - ../../observability/loki/loki-config.yaml:/etc/loki/local-config.yaml:ro
+      - loki_prod_data:/loki
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:3100/ready || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  eaos-api-prod:
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile.prod
+    image: eaos-api:production
+    container_name: eaos-api-prod
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      EAOS_ENV: ${EAOS_ENV:-production}
+      EAOS_VAULT_PROVIDER: ${EAOS_VAULT_PROVIDER:-docs}
+      EAOS_JWT_SECRET: ${EAOS_JWT_SECRET:-replace-with-secure-32-byte-random-secret}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-eaos}:${DB_PASSWORD:-CHANGE_ME_IN_PROD}@eaos-postgres-prod:5432/${POSTGRES_DB:-eaos}
+      REDIS_URL: redis://eaos-redis-prod:6379/0
+      LOKI_URL: http://eaos-loki-prod:3100
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      eaos-postgres-prod:
+        condition: service_healthy
+      eaos-redis-prod:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  eaos-prometheus-prod:
+    image: prom/prometheus:v3.2.1
+    container_name: eaos-prometheus-prod
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ../../observability/prometheus/prometheus.yaml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_prod_data:/prometheus
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:9090/-/healthy || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  eaos-grafana-prod:
+    image: grafana/grafana:11.5.2
+    container_name: eaos-grafana-prod
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-CHANGE_ME_IN_PROD}
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - ../../observability/grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - grafana_prod_data:/var/lib/grafana
+    depends_on:
+      - eaos-prometheus-prod
+      - eaos-loki-prod
 
 volumes:
   postgres_prod_data:
@@ -84,3 +225,6 @@ volumes:
   minio_prod_data:
   qdrant_prod_data:
   ollama_prod_data:
+  loki_prod_data:
+  prometheus_prod_data:
+  grafana_prod_data:

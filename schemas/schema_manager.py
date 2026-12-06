@@ -12,11 +12,12 @@ from compiler.compiler_schema_engine import CompilerSchemaEngine
 from events.event_schema_engine import EventSchemaEngine
 from knowledge.knowledge_schema_engine import KnowledgeSchemaEngine
 from ledger.quantum_schema_ledger import QuantumSchemaLedger
-from models import SchemaValidationResult
 from representation.representation_schema_engine import (
     RepresentationSchemaEngine,
 )
 from storage.storage_schema_engine import StorageSchemaEngine
+
+from models import SchemaValidationResult
 
 
 class SchemaManager:

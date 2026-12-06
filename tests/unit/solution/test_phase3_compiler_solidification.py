@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import pytest
+
 from packages.business_architecture.domain.meta_model import (
     EnterpriseMetaModel,
     EntityMeta,

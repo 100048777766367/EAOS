@@ -1,8 +1,9 @@
 """Comprehensive unit tests for EAOS API Gateway main application module."""
 
 import pytest
-from apps.api.app.main import app
 from fastapi.testclient import TestClient
+
+from apps.api.app.main import app
 
 
 @pytest.fixture

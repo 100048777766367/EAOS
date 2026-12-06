@@ -44,7 +44,7 @@ def test_counterfactual_research_experiment_flow() -> None:
     assert "KHUYẾN NGHỊ ÁP DỤNG" in report.overall_recommendation
 
     assert len(report.deltas) == 3
-    
+
     fit_delta = next(d for d in report.deltas if d.metric_name == "Architecture Fitness Score")
     assert fit_delta.is_improvement is True
     assert fit_delta.beta_value == 0.96

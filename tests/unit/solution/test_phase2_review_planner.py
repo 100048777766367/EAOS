@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+
 from packages.business_architecture.adapters.enterprise_planner_adapter import (
     EnterpriseTaskPlannerAdapter,
 )

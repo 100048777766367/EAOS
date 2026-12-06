@@ -1,7 +1,8 @@
 """Unit tests for EAOS Web UI Gateway."""
 
-from apps.web.app.main import app as web_app
 from fastapi.testclient import TestClient
+
+from apps.web.app.main import app as web_app
 
 client = TestClient(web_app)
 

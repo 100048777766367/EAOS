@@ -11,9 +11,10 @@ ROOT_DIR = Path(__file__).resolve().parents[1]
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
+from fastapi.testclient import TestClient  # noqa: E402
+
 from apps.api.app.main import app as api_app  # noqa: E402
 from apps.web.app.main import app as web_app  # noqa: E402
-from fastapi.testclient import TestClient  # noqa: E402
 
 
 @pytest.fixture

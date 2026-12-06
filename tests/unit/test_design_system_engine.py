@@ -3,6 +3,7 @@
 from pathlib import Path
 
 import pytest
+
 from designs.locales.i18n_engine import I18nCatalogEngine
 from designs.tokens.engine import DesignTokenCompiler
 from designs.ux.wcag_validator import WCAGAuditor

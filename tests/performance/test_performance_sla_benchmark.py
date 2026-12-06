@@ -7,14 +7,20 @@ import os
 from pathlib import Path
 from typing import Annotated, Any, cast
 
+from fastapi import Body, FastAPI, Header, HTTPException, Response, status
+from fastapi.responses import HTMLResponse
+from packages.identity.infrastructure.adapters import (
+    InMemoryUserRepository,
+    PostgresUserRepository,
+)
+from pydantic import BaseModel, ConfigDict
+
 from apps.api.middleware.policy_middleware import PolicyEnforcementMiddleware
 from apps.api.middleware.rate_limiter import TokenBucketRateLimiter
 from engine.sandbox.wasm_runtime import (
     SandboxExecutionResult,
     WASMSandboxRuntime,
 )
-from fastapi import Body, FastAPI, Header, HTTPException, Response, status
-from fastapi.responses import HTMLResponse
 from kernel.events.event_bus import EventBus
 from kernel.events.schema_registry import (
     EventSchemaRegistryVerifier,
@@ -76,10 +82,6 @@ from packages.identity.application.use_cases import (
     RegisterUserUseCase,
 )
 from packages.identity.domain.models import User
-from packages.identity.infrastructure.adapters import (
-    InMemoryUserRepository,
-    PostgresUserRepository,
-)
 from packages.intelligence.infrastructure.adapters import (
     InMemoryIntelligenceRegistry,
 )
@@ -173,7 +175,6 @@ from platforms.telemetry.otlp_exporter import (
 from platforms.telemetry.telemetry_fitness import (
     TelemetryFitnessBridge,
 )
-from pydantic import BaseModel, ConfigDict
 from tools.chaos.chaos_daemon import (
     AutomatedChaosDaemon,
     ChaosDaemonStatusDTO,

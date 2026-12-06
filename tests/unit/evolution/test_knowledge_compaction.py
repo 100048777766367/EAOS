@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import pytest
+
 from packages.evolution.adapters.compaction_adapter import (
     KnowledgeCompactionAdapter,
 )

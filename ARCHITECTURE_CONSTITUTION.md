@@ -1,101 +1,52 @@
 ---
 title: EAOS Architecture Constitution
-version: 3.0
-status: FROZEN (CENTENNIAL EVOLUTIONARY EDITION)
+version: 3.0 (Centennial Evolutionary Edition)
+status: FROZEN / SUPREME AUTHORITY
 authority: Supreme Source of Truth
-owner: Architecture Review Board
-approved_by: Chief Architect
 effective_date: 2026-07-24
-last_updated: 2026-07-24
-classification: Constitutional
-change_policy: ADR & Synod BFT Vote Required
+historical_archive: docs/archive/constitution/
 ---
 
-# EAOS Architecture Constitution
+# EAOS Architecture Constitution — Version 3.0
+> **Status:** FROZEN / SUPREME AUTHORITY (2026-07-24)  
+> **Authority:** Supreme Source of Truth for the Enterprise Architecture Operating System
 
-> **Version:** 3.0 (Centennial Evolutionary Edition)  
-> **Status:** FROZEN  
-> **Authority:** Supreme Source of Truth
+---
 
-# Preamble
+## 📜 Historical Version Navigation (Tra cứu Lịch sử Lập hiến)
+- 🏛️ [**Version 1.0 (2026-07-01)**](docs/archive/constitution/ARCHITECTURE_CONSTITUTION_v1.0_2026-07-01.md) — Core Foundation Baseline (Superseded).
+- 📜 [**Version 2.0 (2026-07-15)**](docs/archive/constitution/ARCHITECTURE_CONSTITUTION_v2.0_2026-07-15.md) — The 20 Immutable Rules Edition (Toàn bộ 6.945 dòng gốc được lưu trữ bất biến).
+- 🌟 **Version 3.0 (2026-07-24)** — **Bản Hiến Pháp Thực Thi Tối Thượng Hiện Hành (Xem chi tiết bên dưới)**.
 
-This Constitution is the supreme governing document of the Enterprise Architecture Operating System (EAOS).
+---
 
-It establishes the enduring, century-scale architectural principles, governance policies, and closed cybernetic decision-making frameworks that guide every engineering, architectural, operational, and AI-assisted activity across technology epochs.
+## 🏛️ HIẾN PHÁP HIỆN HÀNH — VERSION 3.0 (CENTENNIAL EDITION)
 
-## The Closed Cybernetic Decision Loop
+### 1. Closed Cybernetic Decision Loop
+Mọi hành động kỹ thuật, điều phối tác vụ và thay đổi hệ thống phải tuân thủ nghiêm ngặt vòng lặp Cybernetic khép kín:
+`Purpose -> Strategy -> Capability -> Architecture -> Engineering -> Implementation -> Execution -> Observation -> Evidence -> Evolution`.
 
-`	ext
-Environment
-    │
-    ▼
-Purpose
-    │
-    ▼
-Principles
-    │
-    ▼
-Strategy
-    │
-    ▼
-Business Capability
-    │
-    ▼
-Operating Model
-    │
-    ▼
-Enterprise Architecture
-    │
-    ▼
-Solution Architecture
-    │
-    ▼
-Technology
-    │
-    ▼
-Implementation
-    │
-    ▼
-Execution
-    │
-    ▼
-Observation
-    │
-    ▼
-Evidence
-    │
-    ▼
-Learning
-    │
-    ▼
-Adaptation
-    │
-    ▼
-Evolution
-    │
-    └──────────────────────────┐
-                               ▼
-                          Environment
-`
-## The 5 Levels of Architectural Maturity
-Level 1 — Static Architecture: Architecture defined as passive documentation, C4 diagrams, and static ADRs.
-Level 2 — Executable Architecture: Architectural constraints continuously enforced dynamically via code, AST linters, OPA Rego policies, and pre-commit gates.
-Level 3 — Observable Architecture: Architecture generates real-time telemetry, trace spans, metrics, and audit ledgers to remember its operational state.
-Level 4 — Adaptive Architecture: System self-heals, hot-plugs capabilities, rotates secrets, and adjusts model routing dynamically based on telemetry signals without restarting servers.
-Level 5 — Evolutionary Architecture: Closed Cybernetic Feedback Loop (Environment -> Purpose -> ... -> Evolution -> Environment) enabling controlled self-evolution across technology eras.
-## Fundamental Principles
-P1 — Purpose First: Business purpose drives strategy, capabilities, architecture, and implementation.
-P2 — Business Before Technology: Technology serves architecture; architecture serves business.
-P3 — Capability First: Enterprise organized around enduring business capabilities rather than transient tools.
-P4 — Stable Core, Flexible Edge: Domain knowledge protected from infrastructure volatility.
-P11 — Centennial Adaptability: Technology is epochal. Capabilities are enduring. Architecture evolves through closed-loop feedback without losing governance integrity across technology eras.
-Technology serves Architecture.
-Architecture serves Business.
-Business fulfills Purpose.
-Observability remembers Execution.
-Governance enables Evolution.
-### P12 — Ecosystem Before Reinvention
+### 2. 5 Tầng Trưởng thành Kiến trúc (Maturity Levels)
+1. **Level 1 (Static Architecture)**: DDD, Hexagonal isolation, Monorepo boundaries.
+2. **Level 2 (Executable Architecture)**: OPA Policy Enforcement, Merkle Audit Ledger, AST Linters.
+3. **Level 3 (Observable Architecture)**: Real-time telemetry, trace spans, FinOps Model Router.
+4. **Level 4 (Adaptive Architecture)**: Self-Healing Feedback, Dynamic Secret Rotation, Swarm Intelligence.
+5. **Level 5 (Evolutionary Architecture)**: Synod BFT Consensus, Quantum Envelope Security, Multi-Federation.
 
-EAOS builds what is unique, integrates what already exists.
+### 3. Nguyên tắc Nền tảng (P1 - P12)
+- **P1 — Purpose First**: Mục đích tối thượng dẫn dắt mọi quyết định.
+- **P2 — Business Before Technology**: Nghiệp vụ dẫn dắt công nghệ; công nghệ có thể thay thế, nghiệp vụ là trường tồn.
+- **P3 — Capability First**: Tổ chức xoay quanh các gói năng lực nghiệp vụ ổn định.
+- **P4 — Architecture First**: Kiến trúc đi trước cài đặt; cài đặt không được sửa đổi kiến trúc.
+- **P5 — Stable Core, Flexible Edge**: Tầng domain nghiệp vụ cách ly tuyệt đối khỏi sự biến động của công nghệ bên ngoài.
+- **P6 — Governance as Code**: Quản trị bằng mã nguồn và tự động hóa.
+- **P7 — Evolution Over Convenience**: Tối ưu cho khả năng bảo trì dài hạn thay vì sự tiện lợi ngắn hạn.
+- **P8 — Executable Architecture**: Kiến trúc phải có khả năng tự động thực thi và kiểm chứng.
+- **P9 — Evidence-Based Evolution**: Ra quyết định dựa trên bằng chứng dữ liệu thực tế.
+- **P10 — Observability as Memory**: Telemetry và Log là bộ nhớ lưu trữ lịch sử vận hành.
+- **P11 — Centennial Adaptability**: Khả năng tiến hóa vượt kỷ nguyên công nghệ.
+- **P12 — Ecosystem Before Reinvention**: Ưu tiên tích hợp hệ sinh thái (Adopt -> Adapt -> Build), không tái chế bánh xe.
 
-The enterprise core shall govern, orchestrate, and integrate external ecosystem capabilities (GitHub, Notion, n8n, Stripe, OpenTelemetry) through Hexagonal Ports & Adapters rather than reinventing commodity software.
+### 4. Quy tắc Quản trị Thực thi & Synod BFT
+- Mọi quyết định thay đổi Hiến pháp hoặc kiến trúc phân tán bắt buộc phải đạt đồng thuận **BFT Quorum (Synod Protocol)**.
+- Mọi bằng chứng vận hành phải được băm và neo vào Merkle Tree Proof trước khi xác nhận hoàn thành tác vụ.

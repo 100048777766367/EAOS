@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import pytest
+
 from packages.design_system.domain.tokens import DesignTokenRegistry
 from packages.interaction_architecture.adapters.interaction_engine_adapter import (
     DefaultInteractionEngineAdapter,

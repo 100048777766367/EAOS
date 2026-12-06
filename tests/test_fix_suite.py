@@ -3,9 +3,10 @@
 from collections.abc import Generator
 
 import pytest
-from apps.api.app.main import app
 from fastapi import status
 from fastapi.testclient import TestClient
+
+from apps.api.app.main import app
 
 
 @pytest.fixture

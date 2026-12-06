@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+
 from packages.operations_architecture.adapters.eoa_engine_adapter import (
     EOAEngineAdapter,
 )

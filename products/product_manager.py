@@ -6,11 +6,12 @@ from typing import Any
 
 from automation.dry_run_simulator import DryRunSimulator
 from catalog.catalog_engine import CatalogEngine
-from catalog.models import ProductTier
 from cms.cms_engine import CmsEngine
 from crm.crm_engine import CrmEngine
 from erp.erp_engine import ErpEngine
 from lifecycle.lifecycle_engine import LifecycleEngine
+
+from catalog.models import ProductTier
 
 
 class ProductManager:

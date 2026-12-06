@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+
 from packages.federation.adapters.external_repo_manager_adapter import (
     ExternalRepositoryManagerAdapter,
 )

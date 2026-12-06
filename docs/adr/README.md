@@ -1,9 +1,9 @@
-﻿# Sub-domain Package: adr
+﻿# Sub-domain Package: Architecture Decision Records (`docs/adr/`)
 
-Self-describing module boundary for EAOS Centennial Edition v3.1.
+Authoritative directory of all Architectural Decision Records (ADRs) governed under `ARCHITECTURE_CONSTITUTION.md` v3.0.
 
 ## Path
-$relPath
+`docs/adr/`
 
 ## Status
-Ratified under Architecture Constitution v3.0 (Zero Boundary Violations).
+Active — Ratified under Architecture Constitution v3.0. See `docs/ADR_INDEX.md` for the complete registry.

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import pytest
+
 from tools.benchmark.swarm_rag_benchmark_adapter import (
     SwarmRAGBenchmarkAdapter,
 )

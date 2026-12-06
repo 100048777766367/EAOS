@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import pytest
+
 from packages.evolution.adapters.knowledge_valuation_adapter import (
     KnowledgeValuationAdapter,
 )

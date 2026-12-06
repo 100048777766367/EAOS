@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import pytest
+
 from packages.agent.adapters.swarm_orchestrator_adapter import (
     SequentialSwarmOrchestratorAdapter,
 )

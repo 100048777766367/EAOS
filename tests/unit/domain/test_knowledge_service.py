@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import pytest
+
 from packages.knowledge_architecture.application.knowledge_service import (
     KnowledgeApplicationService,
 )

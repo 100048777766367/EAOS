@@ -9,7 +9,7 @@ from platforms.ai.settings import EAOSSettings
 
 def test_gemini_key_rotator_round_robin() -> None:
     rotator = GeminiKeyRotator(keys_str="key_a, key_b, key_c")
-    
+
     k1, idx1 = rotator.get_next_key()
     assert k1 == "key_a"
     assert idx1 == 0

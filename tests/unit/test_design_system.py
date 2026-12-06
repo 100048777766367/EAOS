@@ -11,15 +11,15 @@ from designs.ux.wcag_auditor import WCAGAuditor
 def test_i18n_engine_translation_and_fallback() -> None:
     """Verify translation, string interpolation and fallback mechanisms."""
     engine = I18nEngine()
-    
+
     # Vietnamese
     vi_title = engine.translate("system.title", locale="vi")
     assert vi_title == "Hệ điều hành EAOS"
-    
+
     # Interpolation
     welcome_vi = engine.translate("system.welcome", locale="vi", name="Solopreneur")
     assert welcome_vi == "Xin chào Solopreneur"
-    
+
     # Fallback to key
     missing = engine.translate("unknown.key.string", locale="vi")
     assert missing == "unknown.key.string"

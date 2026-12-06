@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+
 from agents.base import AgentRole
 from agents.orchestrator import AutonomousAgentSwarm
 from agents.planner.worker import PlannerWorker

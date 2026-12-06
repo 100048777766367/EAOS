@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import pytest
+
 from apps.api.app.settings import api_settings
 from apps.web.app.settings import web_settings
 

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import pytest
+
 from packages.business_architecture.adapters.dsl_semantic_validator import (
     DSLSemanticValidatorAdapter,
 )

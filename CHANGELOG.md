@@ -15,7 +15,8 @@ All notable changes to **EAOS (Enterprise Architecture Operating System)** are d
 ### Changed
 - **Hardened Production Stack (`infra/docker/Dockerfile.prod`, `infra/compose/docker-compose.prod.yml`, `.dockerignore`):** Non-root `eaos` container user, `/health` `HEALTHCHECK`, 10 production services with `no-new-privileges:true`, `cap_drop: ALL`, and loopback port bindings.
 - **Zero-Fake Core Runtime:** Replaced placeholder stubs in `tools/cli/main.py`, `kernel/governance/zkp_merkle.py`, `packages/governance/domain/policy_evaluator.py`, `packages/governance/adapters/federated_boards_adapter.py`, `agents/ledger/quantum_agent_ledger.py`, `services/service_orchestrator.py`, `tools/chaos/swarm_rag_chaos_adapter.py`, and API routers (`governance`, `autonomous`, `control`, `dxs_router`, `federation`, `security`).
-- **CI/CD Pipelines (`.github/workflows/`):** Upgraded `ci.yml`, `docker.yml`, `release.yml`, and `security.yml` to `uv` + Python 3.14 with strict Ruff, MyPy, DXS validation, and 63 verified tests.
+- **CI/CD Pipelines (`.github/workflows/`):** Upgraded `ci.yml`, `docker.yml`, `release-publish.yml`, and `security-sast.yml` to `uv` + Python 3.14 with strict Ruff, MyPy, DXS validation, Bandit/Trivy SAST, and 63 verified tests.
+- **Licensing:** Adopted the **Apache License 2.0** (`LICENSE`, `pyproject.toml`, `README.md`) for the public enterprise baseline.
 
 ### Removed
 - Removed `.github/README.md` (which previously shadowed root `README.md` on GitHub), broken web template workflows (`manuall.yml`, `defender-for-devops.yml`, `mayhem-for-api.yml`), and unreferenced duplicate directories (`platform/`, `governances/`, `docs/adrs/`, `docs/decisions/`, `docs/__init__.py`).

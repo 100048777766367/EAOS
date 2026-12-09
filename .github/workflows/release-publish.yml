@@ -4,6 +4,7 @@ on:
   push:
     tags:
       - "v*.*.*"
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -38,13 +39,18 @@ jobs:
       - name: Run Verified Release Test Suite
         run: uv run --frozen python -m pytest tests/unit/tools/ tests/contract/ tests/test_autonomous_swe_lifecycle.py tests/test_obsidian_vault.py tests/test_identity_package.py dxs/tests/test_cli.py -q -p no:warnings
 
-      - name: Build Distribution Packages via UV
-        run: uv build
+      - name: Build Source Distribution & Checksums
+        run: |
+          uv build --sdist --out-dir dist
+          cd dist && sha256sum *.tar.gz > SHA256SUMS.txt
 
       - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/*
+          files: |
+            dist/*.tar.gz
+            dist/SHA256SUMS.txt
           draft: false
           prerelease: false
           generate_release_notes: true

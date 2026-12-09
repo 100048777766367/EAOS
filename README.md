@@ -5,6 +5,7 @@
 [![Security SAST](https://github.com/100048777766367/EAOS/actions/workflows/security-sast.yml/badge.svg)](https://github.com/100048777766367/EAOS/actions/workflows/security-sast.yml)
 [![CodeQL](https://github.com/100048777766367/EAOS/actions/workflows/codeql.yml/badge.svg)](https://github.com/100048777766367/EAOS/actions/workflows/codeql.yml)
 ![Python 3.14+](https://img.shields.io/badge/python-3.14%2B-blue.svg)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 ![Constitution v3.0](https://img.shields.io/badge/constitution-v3.0%20Centennial-0f766e.svg)
 
 > **Executable Enterprise Architecture · Governed Autonomous Engineering · Zero-Trust Constitutional Operations**
@@ -103,4 +104,4 @@ Live endpoints once running:
 
 ## License
 
-Copyright (c) 2026 EAOS Engineering Team. See [LICENSE](LICENSE) for details.
+Licensed under the **Apache License, Version 2.0**. Copyright (c) 2026 EAOS Engineering Team. See [LICENSE](LICENSE) for the full license text.

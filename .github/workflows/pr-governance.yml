@@ -16,7 +16,7 @@ jobs:
 
     steps:
       - name: Enforce PR Title, Description, Auto-Labeling & Blast-Radius Summary
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const { owner, repo } = context.repo;

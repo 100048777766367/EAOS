@@ -42,6 +42,30 @@ uv run python scripts/verify_release_readiness.py
 
 ## 3. Commit & Pull Request Standards
 
-- Use **Conventional Commits** (`feat(scope): ...`, `fix(scope): ...`, `docs(scope): ...`, `chore(scope): ...`).
-- Open Pull Requests against `main` from a focused feature or release branch (never push unverified work directly to `main`).
-- Include exact verification command outputs in your PR description.
+### 3.1 Conventional PR Titles & Commits (CI Enforced)
+All Pull Request titles and commit messages must follow **Conventional Commits**:
+
+```text
+<type>(<optional-scope>): <concise imperative summary>
+```
+
+Allowed types: `feat`, `fix`, `docs`, `refactor`, `security`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
+Examples:
+- `feat(governance): enforce 5-board veto audit logging`
+- `fix(api): return 503 on /ready when vault adapter is degraded`
+- `docs(architecture): add ADR-0042 for dual-mode knowledge vault`
+
+### 3.2 Branching & PR Lifecycle
+1. Branch from `main` using a descriptive prefix (`feat/...`, `fix/...`, `docs/...`, `chore/...`, `release/...`). Never push unverified commits directly to `main`.
+2. Open a **Draft PR** early if you want architectural feedback; mark **Ready for review** once all local gates pass.
+3. Fill out the default [Pull Request Template](.github/PULL_REQUEST_TEMPLATE.md). For specialized flows, append `?template=constitutional_amendment.md` or `?template=release.md` to the GitHub PR URL.
+4. Automated **PR Governance Gate** (`.github/workflows/pr-governance.yml`) will validate your title/description, auto-assign `area:*` and `size/*` labels, flag `constitutional-review` when critical paths are touched, and post a blast-radius summary.
+5. **Merge Policy:** Prefer **Squash and merge** for feature/fix PRs (keeping `main` linear and auditable) and **Create a merge commit** or fast-forward only for signed release promotions. Delete merged feature branches promptly.
+
+### 3.3 Required Status Checks & Review Rules
+- Every PR targeting `main` must pass:
+  - `PR Governance Gate`
+  - `Lint, Type Check, DXS & Contract Tests`
+  - `Build & Push Production API Image`
+  - `Static Application Security Testing (SAST)`
+- Changes touching `ARCHITECTURE_CONSTITUTION.md`, `GOVERNANCE.md`, `SECURITY.md`, `kernel/`, `packages/governance/`, `packages/identity/`, `infra/`, or `.github/` require explicit **CODEOWNERS / Constitutional ARB approval**.

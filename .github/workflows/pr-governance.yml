@@ -1,0 +1,213 @@
+name: PR Governance Gate
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+jobs:
+  pr-governance:
+    name: PR Governance Gate
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Enforce PR Title, Description, Auto-Labeling & Blast-Radius Summary
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const pr = context.payload.pull_request;
+            if (!pr) {
+              core.info('No pull_request payload present; skipping.');
+              return;
+            }
+
+            // 1. Validate Conventional PR Title
+            const titleRegex = /^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert|security)(\([a-z0-9._\/-]+\))?(!)?:\s.{4,120}$/;
+            const titleOk = titleRegex.test((pr.title || '').trim());
+
+            // 2. Validate Non-Empty Description (relaxed for Draft PRs)
+            const cleanedBody = (pr.body || '').replace(/<!--[\s\S]*?-->/g, '').trim();
+            const isDraft = Boolean(pr.draft);
+            const bodyOk = isDraft || cleanedBody.length >= 20;
+
+            // 3. Inspect Changed Files & Blast Radius
+            const files = await github.paginate(github.rest.pulls.listFiles, {
+              owner,
+              repo,
+              pull_number: pr.number,
+              per_page: 100,
+            });
+
+            const additions = files.reduce((s, f) => s + (f.additions || 0), 0);
+            const deletions = files.reduce((s, f) => s + (f.deletions || 0), 0);
+            const totalLines = additions + deletions;
+
+            let sizeLabel = 'size/XL';
+            if (totalLines <= 30) sizeLabel = 'size/XS';
+            else if (totalLines <= 150) sizeLabel = 'size/S';
+            else if (totalLines <= 400) sizeLabel = 'size/M';
+            else if (totalLines <= 1000) sizeLabel = 'size/L';
+
+            const labelCatalog = {
+              'area: governance': { color: '5319e7', desc: 'Constitutional council, OPA/Rego, kernel governance' },
+              'area: security': { color: 'b60205', desc: 'Security policy, identity, SAST/CodeQL' },
+              'area: api': { color: '0052cc', desc: 'FastAPI gateway, routers, task lifecycle' },
+              'area: dxs': { color: '0e8a16', desc: 'DXS validator, AST checker, CLI, doctor' },
+              'area: packages': { color: '1d76db', desc: 'Hexagonal domain packages' },
+              'area: infra-observability': { color: 'fbca04', desc: 'Docker, Compose, Prometheus, Loki, Grafana' },
+              'area: ci-cd': { color: '1f883d', desc: 'GitHub Actions workflows and repository automation' },
+              'area: docs': { color: '0075ca', desc: 'Architecture docs, ADRs, README, governance guides' },
+              'area: tests': { color: '0e8a16', desc: 'Contract, unit, and CLI test suites' },
+              'constitutional-review': { color: 'b60205', desc: 'Touches critical constitutional, security, or CI/infra surfaces' },
+              'size/XS': { color: '3cbf00', desc: 'Up to 30 lines changed' },
+              'size/S': { color: '5cb85c', desc: '31 to 150 lines changed' },
+              'size/M': { color: 'e99695', desc: '151 to 400 lines changed' },
+              'size/L': { color: 'd93f0b', desc: '401 to 1000 lines changed' },
+              'size/XL': { color: 'b60205', desc: 'Over 1000 lines changed — consider splitting' },
+            };
+
+            const areaRules = [
+              ['area: governance', /^(ARCHITECTURE_CONSTITUTION\.md|GOVERNANCE\.md|kernel\/|packages\/governance\/)/],
+              ['area: security', /^(SECURITY\.md|packages\/identity\/|\.github\/workflows\/(security|codeql))/],
+              ['area: api', /^apps\/api\//],
+              ['area: dxs', /^(dxs\/|tools\/)/],
+              ['area: packages', /^packages\//],
+              ['area: infra-observability', /^(infra\/|observability\/|platforms\/telemetry\/)/],
+              ['area: ci-cd', /^\.github\//],
+              ['area: docs', /^(docs\/|README\.md|CHANGELOG\.md|CONTRIBUTING\.md|LICENSE)/],
+              ['area: tests', /^(tests\/|.*\/tests\/)/],
+            ];
+
+            const criticalRegex = /^(ARCHITECTURE_CONSTITUTION\.md|GOVERNANCE\.md|SECURITY\.md|kernel\/|packages\/governance\/|packages\/identity\/|infra\/|\.github\/)/;
+
+            const areaLabels = new Set();
+            const criticalFiles = [];
+            for (const f of files) {
+              for (const [label, regex] of areaRules) {
+                if (regex.test(f.filename)) areaLabels.add(label);
+              }
+              if (criticalRegex.test(f.filename)) criticalFiles.push(f.filename);
+            }
+
+            const desiredLabels = [sizeLabel, ...Array.from(areaLabels)];
+            if (criticalFiles.length > 0) desiredLabels.push('constitutional-review');
+
+            // 4. Sync labels cleanly (gracefully skip on read-only fork tokens)
+            try {
+              for (const name of desiredLabels) {
+                const meta = labelCatalog[name];
+                if (!meta) continue;
+                try {
+                  await github.rest.issues.createLabel({
+                    owner,
+                    repo,
+                    name,
+                    color: meta.color,
+                    description: meta.desc,
+                  });
+                } catch (err) {
+                  if (err.status !== 422) throw err;
+                }
+              }
+
+              const currentLabels = (pr.labels || []).map((l) => l.name);
+              for (const old of currentLabels) {
+                if (old.startsWith('size/') && old !== sizeLabel) {
+                  await github.rest.issues.removeLabel({
+                    owner,
+                    repo,
+                    issue_number: pr.number,
+                    name: old,
+                  }).catch(() => {});
+                }
+              }
+
+              const missing = desiredLabels.filter((l) => !currentLabels.includes(l));
+              if (missing.length > 0) {
+                await github.rest.issues.addLabels({
+                  owner,
+                  repo,
+                  issue_number: pr.number,
+                  labels: missing,
+                });
+              }
+            } catch (err) {
+              core.warning(`Label synchronization skipped: ${err.message}`);
+            }
+
+            // 5. Upsert Idempotent EAOS Governance Review Summary Comment
+            const marker = '<!-- eaos-pr-governance-summary -->';
+            const areaText = areaLabels.size > 0
+              ? Array.from(areaLabels).map((l) => `\`${l}\``).join(', ')
+              : '`general`';
+            const criticalSection = criticalFiles.length > 0
+              ? [
+                  '',
+                  '> [!IMPORTANT]',
+                  `> **Constitutional / Security-Critical Surfaces Touched (${criticalFiles.length} file(s)):** CODEOWNERS / ARB review is required before merge.`,
+                  ...criticalFiles.slice(0, 10).map((f) => `> - \`${f}\``),
+                  ...(criticalFiles.length > 10 ? [`> - *...and ${criticalFiles.length - 10} more*`] : []),
+                ].join('\n')
+              : '';
+
+            const body = [
+              marker,
+              '### EAOS Pull Request Governance Summary',
+              '',
+              '| Governance Gate | Status | Details |',
+              '| :--- | :---: | :--- |',
+              `| **Conventional PR Title** | ${titleOk ? 'PASS' : 'FAIL'} | \`${pr.title}\` |`,
+              `| **PR Description** | ${bodyOk ? 'PASS' : 'FAIL'} | ${isDraft ? 'Draft PR (deferred until ready for review)' : `${cleanedBody.length} chars documented`} |`,
+              `| **Blast Radius** | \`${sizeLabel}\` | ${files.length} file(s), \`+${additions}\` / \`-${deletions}\` lines |`,
+              `| **Impacted Areas** | Auto-labeled | ${areaText} |`,
+              `| **Constitutional Review** | ${criticalFiles.length > 0 ? 'REQUIRED' : 'Standard'} | ${criticalFiles.length > 0 ? 'Critical path modified (CODEOWNERS sign-off required)' : 'No critical constitutional surfaces touched'} |`,
+              criticalSection,
+            ].join('\n');
+
+            try {
+              const comments = await github.paginate(github.rest.issues.listComments, {
+                owner,
+                repo,
+                issue_number: pr.number,
+                per_page: 100,
+              });
+              const existing = comments.find((c) => (c.body || '').includes(marker));
+              if (existing) {
+                await github.rest.issues.updateComment({
+                  owner,
+                  repo,
+                  comment_id: existing.id,
+                  body,
+                });
+              } else {
+                await github.rest.issues.createComment({
+                  owner,
+                  repo,
+                  issue_number: pr.number,
+                  body,
+                });
+              }
+            } catch (err) {
+              core.warning(`Governance summary comment skipped: ${err.message}`);
+            }
+
+            // 6. Enforce Hard Gate Failures
+            const failures = [];
+            if (!titleOk) {
+              failures.push(
+                'PR title must follow Conventional Commits, e.g. `feat(governance): add quorum check` or `fix(api): return 503 on degraded /ready`.'
+              );
+            }
+            if (!bodyOk) {
+              failures.push(
+                'PR description is empty or too short (< 20 chars). Please fill out Summary & Verification in the PR template.'
+              );
+            }
+            if (failures.length > 0) {
+              core.setFailed(failures.join(' '));
+            }

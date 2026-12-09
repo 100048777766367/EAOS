@@ -22,7 +22,16 @@ class SrcOrchestrator:
         self.use_case = EvaluateSecurityPolicyUseCase(self.repository)
 
     def evaluate_policy(self, policy_id: str, resource: str) -> dict[str, Any]:
-        """Đánh giá chính sách có đóng dấu chứng nhận mã hóa."""
+        """Evaluate a security policy for a resource and return a signed proof.
+
+        Parameters:
+            policy_id: Identifier of the policy to evaluate.
+            resource: Target resource being evaluated under the policy.
+
+        Returns:
+            A dictionary with keys `policy_id`, `result` (evaluation outcome),
+            and `quantum_proof` (an auditable proof from the quantum ledger).
+        """
         result = self.use_case.execute(policy_id, resource)
         proof = QuantumSrcLedger.generate_src_proof(policy_id, result)
         return {
@@ -32,5 +41,13 @@ class SrcOrchestrator:
         }
 
     def simulate_policy_change(self, policy_id: str, new_rule_id: str) -> dict[str, Any]:
-        """Mô phỏng thay đổi chính sách an toàn."""
+        """Simulate a policy change and return the predicted dry-run impact.
+
+        Parameters:
+            policy_id: Identifier of the existing policy.
+            new_rule_id: Identifier of the rule to be added or changed.
+
+        Returns:
+            A dictionary describing the result of the dry-run simulation.
+        """
         return DryRunSrcSimulator.simulate_change(policy_id, new_rule_id)

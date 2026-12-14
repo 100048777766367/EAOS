@@ -1,4 +1,4 @@
-﻿name: EAOS Docker Build & Publish
+name: EAOS Docker Build & Publish
 
 on:
   push:
@@ -19,7 +19,7 @@ jobs:
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Verify Compose File Production Syntax
         run: docker compose -f infra/compose/docker-compose.prod.yml config --quiet
